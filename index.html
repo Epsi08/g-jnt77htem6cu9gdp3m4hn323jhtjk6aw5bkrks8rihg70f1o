@@ -12,13 +12,11 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Urbanist;font-style:normal;font-weight:300 700;font-display:swap;src:url(urbanist.woff2) format('woff2')}
 :root{
-  --ink:#1d1d2b; --muted:#8a8aa0; --line:#ececf4; --card:#ffffffcc; --card-solid:#fff;
-  --violet:#7b7fe6; --violet-2:#a3a6f5; --violet-soft:#eef0ff;
+  --ink:#1d1d2b; --muted:#6b6b82; --line:#ececf4; --card:#ffffffcc; --card-solid:#fff;
+  --violet:#5f63d6; --violet-2:#7d81e6; --violet-soft:#eef0ff;
   --ok:#2fb96b; --warn:#f0932b; --high:#e5484d; --low:#3b82f6;
   --radius:22px;
 }
@@ -78,7 +76,7 @@ button{cursor:pointer;border:0;background:none}
 
 .bg-head{display:flex;justify-content:space-between;align-items:flex-start}
 .bg-title{font-size:17px;font-weight:500}
-.plus{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:22px;line-height:1}
+.plus{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:22px;line-height:1}
 .big{display:flex;align-items:flex-end;gap:6px;margin:6px 0 2px}
 .big .v{font-size:46px;font-weight:600;line-height:1}
 .big .u{font-size:13px;color:var(--muted);margin-bottom:6px;line-height:1.2}
@@ -88,7 +86,7 @@ button{cursor:pointer;border:0;background:none}
 
 /* chart */
 .chart{width:100%;height:190px;margin-top:10px;display:block}
-.chart text{font-family:Urbanist,sans-serif;font-size:10px;fill:#a0a0b5}
+.chart text{font-family:Urbanist,sans-serif;font-size:10px;fill:#77778d}
 
 /* report list */
 .rep-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
@@ -102,7 +100,7 @@ button{cursor:pointer;border:0;background:none}
 .row .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
 .row .mom{font-size:12px;color:var(--muted)}
 .row .tm{font-size:14px;color:#55556a}
-.row .del{width:30px;height:30px;border-radius:50%;color:#b8b8c8;display:grid;place-items:center}
+.row .del{width:40px;height:40px;border-radius:50%;color:#77778d;display:grid;place-items:center}
 .tag{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600}
 
 /* carnet */
@@ -114,7 +112,10 @@ p.lead{color:var(--muted);margin:0 0 16px;font-size:15px}
 .tbl td{background:#fff;text-align:center;padding:9px 2px;font-weight:600}
 .tbl td:first-child{text-align:left;padding-left:12px;border-radius:12px 0 0 12px;font-weight:500;color:#55556a}
 .tbl td:last-child{border-radius:0 12px 12px 0}
-.cell{display:inline-block;min-width:38px;padding:3px 4px;border-radius:8px}
+.cell{display:inline-block;min-width:38px;padding:3px 4px;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cell.out{font-weight:800}
+.banner{background:#fff4e5;border:1px solid #f3d3a6;border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:14px;color:#6b4a14}
+.print-head{display:none}
 .actions{display:flex;gap:10px;margin:14px 0}
 .btn{flex:1;padding:14px;border-radius:16px;background:#fff;font-weight:600;box-shadow:0 4px 14px #7b7fe614;text-align:center}
 .btn.primary{background:linear-gradient(90deg,var(--violet),var(--violet-2));color:#fff}
@@ -166,9 +167,9 @@ label.f{display:block;margin:14px 0 6px;font-size:14px;color:#55556a;font-weight
 .timer .tx span{font-size:13px;color:var(--muted)}
 .timer.due .tx span{color:#ffffffd0}
 .timer .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.timer .acts button{font-size:13px;font-weight:600;padding:7px 12px;border-radius:99px;background:#f3f3fa}
+.timer .acts button{font-size:14px;font-weight:600;padding:10px 14px;border-radius:99px;background:#f3f3fa}
 .timer.due .acts button{background:#fff;color:var(--violet)}
-.timer .acts button.lite{background:transparent;color:var(--muted);padding:7px 4px}
+.timer .acts button.lite{background:transparent;color:var(--muted);padding:10px 6px}
 .timer.due .acts button.lite{color:#ffffffd0;background:transparent}
 .start-meal{width:100%;display:flex;align-items:center;gap:12px;background:#ffffffb0;border:1.5px dashed #cfd0f5;border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;text-align:left}
 .start-meal .e{font-size:22px}
@@ -176,7 +177,7 @@ label.f{display:block;margin:14px 0 6px;font-size:14px;color:#55556a;font-weight
 .start-meal span{font-size:13px;color:var(--muted)}
 /* nav */
 nav.tab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 36px);max-width:444px;background:#fff;border-radius:99px;display:flex;justify-content:space-around;align-items:center;padding:8px;box-shadow:0 10px 30px #5b5bb026;z-index:30}
-nav.tab button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#9a9ab0}
+nav.tab button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#6b6b82}
 nav.tab button.on{background:var(--violet);color:#fff}
 nav.tab button.add{background:var(--ink);color:#fff}
 
@@ -205,6 +206,8 @@ nav.tab button.add{background:var(--ink);color:#fff}
   #s-carnet{display:block!important}
   .tbl td{border:1px solid #ddd}
   .app{padding:0;max-width:none}
+  .print-head{display:block;margin-bottom:8px}
+  .lead{display:none}
 }
 </style>
 </head>
@@ -235,6 +238,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
     </span>
     <div class="advice" id="advice"></div>
 
+    <div id="installSlot"></div>
     <div id="backupSlot"></div>
     <div id="timerSlot"></div>
     <div class="pills" id="pills"></div>
@@ -254,6 +258,8 @@ nav.tab button.add{background:var(--ink);color:#fff}
       <button class="btn primary" id="printBtn">Imprimer / PDF</button>
       <button class="btn" id="csvBtn">Exporter CSV</button>
     </div>
+    <div class="range no-print" id="cRange"><button data-d="21" class="on">3 semaines</button><button data-d="0">Tout</button></div>
+    <div class="print-head" id="printHead"></div>
     <div id="carnet"></div>
   </section>
 
@@ -279,7 +285,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
       <label class="btn" style="cursor:pointer">Restaurer<input type="file" accept="application/json" id="restoreInp" hidden></label>
     </div>
     <button class="btn ghost" id="resetBtn" style="width:100%">Tout effacer</button>
-    <div class="note">Vos données restent uniquement sur ce téléphone. Rien n'est envoyé sur internet. Pensez à faire une sauvegarde de temps en temps : le bouton Sauvegarder permet de l'enregistrer dans Fichiers/iCloud ou de vous l'envoyer par mail.<br><br>Cette application aide à tenir le carnet. Elle ne remplace pas l'avis de votre médecin, diabétologue ou sage-femme.</div>
+    <div class="note">Vos données restent uniquement sur ce téléphone, dans l'app installée sur l'écran d'accueil (Safari garde des données séparées). Supprimer l'icône efface les mesures. Rien n'est envoyé sur internet. Pensez à faire une sauvegarde de temps en temps : le bouton Sauvegarder permet de l'enregistrer dans Fichiers/iCloud ou de vous l'envoyer par mail.<br><br>Cette application aide à tenir le carnet. Elle ne remplace pas l'avis de votre médecin, diabétologue ou sage-femme.</div>
   </section>
 </div>
 
@@ -318,13 +324,30 @@ const KEY = 'douceglycemie.v1';
 
 /* ---------- state ---------- */
 let db = load();
-let ui = {screen:'home', day: ymd(new Date()), type:'gly', mode:'jour', range:7, ob:0};
+let ui = {screen:'home', day: ymd(new Date()), today: ymd(new Date()), type:'gly', mode:'jour', range:7, ob:0, carnet:21};
 
+function cleanEntries(list){
+  // Drop anything malformed so a bad backup can never break the app.
+  const okTypes=['gly','repas','insu','acti'];
+  return (Array.isArray(list)?list:[]).filter(e=>e && typeof e.ts==='string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(e.ts) && okTypes.includes(e.type)
+    && (e.type!=='gly' || (Number.isFinite(+e.value) && MOMENTS.some(m=>m.id===e.moment))))
+    .map(e=>({...e, id:(String(e.id||'').replace(/[^a-z0-9_-]/gi,'')||Math.random().toString(36).slice(2)), value:e.type==='gly'?+e.value:undefined, amount:e.amount!=null?+e.amount:undefined, note:String(e.note||'')}));
+}
+function cleanSettings(st){
+  const s={...DEFAULTS,...(st||{})};
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s.terme||'')) s.terme='';
+  if(!['gl','mg'].includes(s.unit)) s.unit='gl';
+  if(!['1h','2h'].includes(s.delay)) s.delay='2h';
+  ['tJeun','tPost1','tPost2','tLow'].forEach(k=>{ s[k]=+s[k]; if(!Number.isFinite(s[k])) s[k]=DEFAULTS[k]; });
+  s.name=String(s.name||'');
+  return s;
+}
+function fromData(d){ return {settings:cleanSettings(d.settings), entries:cleanEntries(d.entries), onboarded:true, timer:d.timer&&d.timer.due?d.timer:null, lastBackup:d.lastBackup||null, backupSnooze:d.backupSnooze||null}; }
 function load(){
-  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.entries) return {settings:{...DEFAULTS,...d.settings}, entries:d.entries, onboarded:!!d.onboarded, timer:d.timer||null, lastBackup:d.lastBackup||null, backupSnooze:d.backupSnooze||null}; }catch(e){}
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.entries){ const r=fromData(d); r.onboarded=!!d.onboarded; return r; } }catch(e){}
   return {settings:{...DEFAULTS}, entries:[], onboarded:false};
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast("Impossible d'enregistrer sur cet appareil"); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }catch(e){ toast("Impossible d'enregistrer sur cet appareil"); return false; } }
 const S = () => db.settings;
 
 /* ---------- helpers ---------- */
@@ -332,24 +355,30 @@ function ymd(d){ const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-
 function parseYmd(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
 function hm(ts){ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function fmt(mg){ return S().unit==='gl' ? (mg/100).toFixed(2).replace('.',',') : String(Math.round(mg)); }
+function fmtU(mg,u){ return u==='gl' ? (mg/100).toFixed(2).replace('.',',') : String(Math.round(mg)); }
+function fmt(mg){ return fmtU(mg,S().unit); }
+function num(n){ return String(Math.round(n*10)/10).replace('.',','); }
 function unitLbl(){ return S().unit==='gl' ? 'g/L' : 'mg/dL'; }
-function toMg(v){ v=parseFloat(String(v).replace(',','.')); if(isNaN(v)) return NaN; return S().unit==='gl' ? Math.round(v*100) : Math.round(v); }
+function toMgU(v,u){ v=parseFloat(String(v).replace(',','.')); if(isNaN(v)) return NaN; return u==='gl' ? Math.round(v*100) : Math.round(v); }
+function toMg(v){ return toMgU(v,S().unit); }
 function mom(id){ return MOMENTS.find(m=>m.id===id) || MOMENTS[5]; }
 function target(m){ const s=S(); const k=mom(m).kind; if(k==='pre') return s.tJeun; return s.delay==='1h' ? s.tPost1 : s.tPost2; }
 function status(e){
+  // French gestational diabetes targets are strict: fasting < 0.95, 2 h < 1.20, 1 h < 1.40 g/L.
   const v=e.value, t=target(e.moment);
-  if(v < S().tLow) return {k:'low', c:'var(--low)', bg:'#e3edff', t:'Bas'};
-  if(v <= t) return {k:'ok', c:'var(--ok)', bg:'#dff6e8', t:'Dans l\'objectif'};
-  if(v <= t+15) return {k:'warn', c:'var(--warn)', bg:'#fdebd6', t:'Un peu haut'};
-  return {k:'high', c:'var(--high)', bg:'#fde0e0', t:'Haut'};
+  if(v < S().tLow) return {k:'low', c:'var(--low)', tc:'#1d4fb8', bg:'#e3edff', t:'Bas'};
+  if(mom(e.moment).kind==='other') return {k:'na', c:'#9a9ab0', tc:'#4a4a5e', bg:'#f0f0f6', t:'Noté (pas d\'objectif)'};
+  if(v < t) return {k:'ok', c:'var(--ok)', tc:'#146c3a', bg:'#dff6e8', t:'Dans l\'objectif'};
+  if(v < t+15) return {k:'warn', c:'var(--warn)', tc:'#8a4a00', bg:'#fdebd6', t:'Un peu haut'};
+  return {k:'high', c:'var(--high)', tc:'#a51d22', bg:'#fde0e0', t:'Haut'};
 }
 function gly(){ return db.entries.filter(e=>e.type==='gly'); }
+function judged(list){ return list.filter(e=>mom(e.moment).kind!=='other'); }
 function ofDay(day, type){ return db.entries.filter(e=>e.ts.slice(0,10)===day && (!type || e.type===type)).sort((a,b)=>a.ts<b.ts?-1:1); }
 function weeksSA(dateStr){
   if(!S().terme) return null;
-  const diff = (parseYmd(S().terme) - parseYmd(dateStr))/86400000;
-  const daysPreg = 280 - diff + 14; // SA counted from last period (= +2 weeks vs conception)
+  const diff = Math.round((parseYmd(S().terme) - parseYmd(dateStr))/86400000);
+  const daysPreg = 287 - diff; // in France the due date is 41 SA (287 days after last period)
   if(daysPreg < 0 || daysPreg > 320) return null;
   return {w:Math.floor(daysPreg/7), d:Math.floor(daysPreg%7)};
 }
@@ -404,8 +433,9 @@ function renderHome(){
   $('advice').textContent = advice();
   renderTimer();
   renderBackupReminder();
+  renderInstall();
 
-  $('pills').innerHTML = TYPES.map(t=>`<button class="pill ${t.id===ui.type?'on':''}" data-type="${t.id}"><span class="ic">${t.icon}</span><span class="lbl">${t.label}</span></button>`).join('');
+  $('pills').innerHTML = TYPES.map(t=>`<button class="pill ${t.id===ui.type?'on':''}" data-type="${t.id}" aria-label="${t.label}" aria-pressed="${t.id===ui.type}"><span class="ic">${t.icon}</span><span class="lbl">${t.label}</span></button>`).join('');
   $('pills').querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{ui.type=b.dataset.type; renderHome();});
 
   const seg=$('seg');
@@ -418,17 +448,18 @@ function renderHome(){
   $('homeCard').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delEntry(b.dataset.del));
   const sa2=$('homeCard').querySelector('[data-go-carnet]'); if(sa2) sa2.onclick=()=>go('carnet');
 }
-function rank(s){ return {ok:0,warn:1,high:2,low:3}[s.k]; }
+function rank(s){ return {na:0,ok:0,warn:1,high:2,low:3}[s.k]; }
 
 function advice(){
   const today=ymd(new Date()); const es=ofDay(today,'gly');
   const last=gly().sort((a,b)=>a.ts<b.ts?1:-1)[0];
   const h=new Date().getHours();
   if(!gly().length) return 'Ajoutez votre première glycémie avec le bouton +.';
-  if(last && status(last).k==='low') return 'Glycémie basse : prenez du sucre et recontrôlez dans 15 minutes.';
-  if(!es.some(e=>e.moment==='jeun') && h<11) return 'Pensez à votre glycémie à jeun, avant le petit-déjeuner.';
-  if(last && last.ts.slice(0,10)===today && status(last).k==='high') return 'Un peu de marche 10 à 15 minutes après le repas aide à faire baisser la glycémie.';
-  const week=gly().filter(e=>(Date.now()-new Date(e.ts))/86400000<7);
+  const recent = last && (Date.now()-new Date(last.ts).getTime()) < 2*3600000;
+  if(recent && status(last).k==='low') return 'Glycémie basse : suivez la consigne de votre équipe soignante et recontrôlez. En cas de malaise, appelez le 15.';
+  if(!es.some(e=>e.moment==='jeun') && h>=5 && h<11) return 'Pensez à votre glycémie à jeun, avant le petit-déjeuner.';
+  if(recent && status(last).k==='high') return 'Un peu de marche 10 à 15 minutes après le repas aide à faire baisser la glycémie.';
+  const week=judged(gly()).filter(e=>(Date.now()-new Date(e.ts))/86400000<7);
   if(week.length>=5){ const ok=week.filter(e=>status(e).k==='ok').length/week.length; if(ok>=.8) return 'Belle semaine : '+Math.round(ok*100)+' % de vos mesures dans les objectifs.'; }
   const tips=['Des féculents à chaque repas, en quantité modérée, aident à garder une glycémie stable.','Une collation l\'après-midi évite les grosses faims au dîner.','Les légumes en début de repas ralentissent la montée du sucre.','Notez ce que vous avez mangé quand une valeur est haute : ça aide pour la consultation.','Boire de l\'eau plutôt que des jus de fruits, même 100 % pur jus.'];
   return tips[new Date().getDate()%tips.length];
@@ -440,10 +471,13 @@ function dayCard(){
   const head=`<div class="bg-head"><div class="bg-title">Glycémie</div><button class="plus" aria-label="Ajouter">+</button></div>`;
   if(!es.length) return head+`<div class="empty">Aucune mesure ce jour-là.<br>Touchez + pour en ajouter une.</div>`;
   const last=es[es.length-1], st=status(last);
-  const prev=gly().filter(e=>e.ts<last.ts).sort((a,b)=>a.ts<b.ts?1:-1)[0];
+  // Compare only with the same moment the day before (comparing fasting vs post-meal would be meaningless).
+  const yd=parseYmd(ui.day); yd.setDate(yd.getDate()-1);
+  const prev=ofDay(ymd(yd),'gly').filter(e=>e.moment===last.moment).pop();
   let trend='';
-  if(prev){ const p=Math.round((last.value-prev.value)/prev.value*100); const up=p>0;
-    trend=`<div class="trend" style="color:${up?'var(--high)':'var(--ok)'}">${up?'↗':'↘'} ${Math.abs(p)} % ${up?'plus haut':'plus bas'} que la mesure précédente</div>`; }
+  if(prev && mom(last.moment).kind!=='other'){ const diff=last.value-prev.value;
+    trend = Math.abs(diff)<3 ? `<div class="trend sub">Stable par rapport à hier même moment (${fmt(prev.value)})</div>`
+      : `<div class="trend sub">${diff>0?'↗ Plus haut':'↘ Plus bas'} qu'hier même moment (${fmt(prev.value)})</div>`; }
   return head+`<div class="big"><span class="v" style="color:${st.c}">${fmt(last.value)}</span><span class="u">${unitLbl()}<br>${mom(last.moment).label} · ${hm(last.ts)}</span></div>${trend}`+chart(es);
 }
 
@@ -451,9 +485,9 @@ function chart(es){
   const W=320,H=190,pl=30,pr=10,pt=12,pb=22;
   const vals=es.map(e=>e.value);
   const tPre=S().tJeun, tPost=target('dej');
-  let lo=Math.min(60,...vals)-10, hi=Math.max(160,...vals)+10;
-  const x=ts=>{ const d=new Date(ts); const m=d.getHours()*60+d.getMinutes(); return pl+(m-360)/(1380-360)*(W-pl-pr); }; // 6h → 23h
-  const xc=ts=>Math.max(pl,Math.min(W-pr,x(ts)));
+  let lo=Math.min(60,S().tLow,...vals)-10, hi=Math.max(160,tPost,tPre,...vals)+10;
+  const x=ts=>{ const d=new Date(ts); const m=d.getHours()*60+d.getMinutes(); return pl+(m-300)/(1440-300)*(W-pl-pr); }; // 5h → 24h
+  const xc=ts=>Math.max(pl+5,Math.min(W-pr-5,x(ts)));
   const y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
   let g='';
   // grid
@@ -463,7 +497,7 @@ function chart(es){
   g+=`<rect x="${pl}" width="${W-pl-pr}" y="${y(tPost)}" height="${y(S().tLow)-y(tPost)}" fill="#2fb96b" opacity=".07"/>`;
   g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(tPost)}" y2="${y(tPost)}" stroke="#2fb96b" stroke-dasharray="3 4" opacity=".6"/>`;
   g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(tPre)}" y2="${y(tPre)}" stroke="#7b7fe6" stroke-dasharray="3 4" opacity=".5"/>`;
-  [6,9,12,15,18,21].forEach(hh=>{ const xx=pl+(hh*60-360)/(1020)*(W-pl-pr); g+=`<text x="${xx-8}" y="${H-5}">${hh}h</text>`; });
+  [6,9,12,15,18,21].forEach(hh=>{ const xx=pl+(hh*60-300)/(1140)*(W-pl-pr); g+=`<text x="${xx-8}" y="${H-5}">${hh}h</text>`; });
   // line segments colored by end point
   const pts=es.map(e=>({x:xc(e.ts),y:y(e.value),s:status(e),e}));
   for(let i=1;i<pts.length;i++){ const a=pts[i-1], b=pts[i];
@@ -481,8 +515,8 @@ function summaryCard(){
   const head=`<div class="bg-head"><div class="bg-title">${t.label}</div><button class="plus" aria-label="Ajouter">+</button></div>`;
   if(!es.length) return head+`<div class="empty">Rien de noté ce jour-là.</div>`;
   let big='';
-  if(ui.type==='insu'){ const u=es.reduce((s,e)=>s+(+e.amount||0),0); big=`<div class="big"><span class="v">${u}</span><span class="u">unités<br>sur la journée</span></div>`; }
-  if(ui.type==='acti'){ const u=es.reduce((s,e)=>s+(+e.amount||0),0); big=`<div class="big"><span class="v">${u}</span><span class="u">minutes<br>d'activité</span></div>`; }
+  if(ui.type==='insu'){ const u=es.reduce((s,e)=>s+(+e.amount||0),0); big=`<div class="big"><span class="v">${num(u)}</span><span class="u">unités<br>sur la journée</span></div>`; }
+  if(ui.type==='acti'){ const u=es.reduce((s,e)=>s+(+e.amount||0),0); big=`<div class="big"><span class="v">${num(u)}</span><span class="u">minutes<br>d'activité</span></div>`; }
   if(ui.type==='repas'){ big=`<div class="big"><span class="v">${es.length}</span><span class="u">repas<br>notés</span></div>`; }
   return head+big+`<div style="margin-top:10px">${es.map(rowOther).join('')}</div>`;
 }
@@ -499,17 +533,20 @@ function listCard(){
     <span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`; }).join('');
 }
 function rowOther(e){
-  const what = e.type==='insu' ? `${esc(e.amount)} U${e.note?' · '+esc(e.note):''}` : e.type==='acti' ? `${esc(e.amount)} min${e.note?' · '+esc(e.note):''}` : esc(e.note||'Repas');
+  const what = e.type==='insu' ? `${num(e.amount)} U${e.note?' · '+esc(e.note):''}` : e.type==='acti' ? `${num(e.amount)} min${e.note?' · '+esc(e.note):''}` : esc(e.note||'Repas');
   return `<div class="row"><span class="bar" style="background:#c9cbf7"></span><div><div class="val" style="font-size:16px">${what}</div></div><span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`;
 }
-function delEntry(id){ if(!confirm('Supprimer cette mesure ?')) return; db.entries=db.entries.filter(e=>e.id!==id); save(); render(); toast('Supprimé'); }
+function delEntry(id){ const e=db.entries.find(x=>x.id===id); const w={gly:'cette glycémie',repas:'ce repas',insu:'cette injection',acti:'cette activité'}[e?.type]||'cet élément'; if(!confirm('Supprimer '+w+' ?')) return; db.entries=db.entries.filter(e=>e.id!==id); save(); render(); toast('Supprimé'); }
 
 /* ---------- carnet ---------- */
 const CARNET_COLS=['jeun','pdj','dej','din'];
 function renderCarnet(){
-  const days=[]; const today=new Date();
-  for(let i=0;i<21;i++){ const d=new Date(today); d.setDate(today.getDate()-i); days.push(ymd(d)); }
-  const withData=days.filter(k=>ofDay(k,'gly').length);
+  const all=[...new Set(gly().map(e=>e.ts.slice(0,10)))].sort().reverse();
+  const limit=new Date(); limit.setDate(limit.getDate()-(ui.carnet-1));
+  const withData = ui.carnet ? all.filter(k=>k>=ymd(limit)) : all;
+  const first=withData[withData.length-1], lastD=withData[0];
+  const dd=k=>parseYmd(k).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  $('printHead').innerHTML = withData.length ? `<b style="font-size:18px">Carnet de glycémie${S().name?' – '+esc(S().name):''}</b><div class="sub">Du ${dd(first)} au ${dd(lastD)}${S().terme?' · terme prévu le '+dd(S().terme):''}</div>` : '';
   if(!withData.length){ $('carnet').innerHTML='<div class="card empty">Le carnet se remplit au fur et à mesure de vos mesures.</div>'; return; }
   let h=`<table class="tbl"><thead><tr><th>Jour</th>${CARNET_COLS.map(c=>`<th>${mom(c).short}</th>`).join('')}<th>Autre</th></tr></thead><tbody>`;
   withData.forEach(k=>{
@@ -519,24 +556,32 @@ function renderCarnet(){
     CARNET_COLS.forEach(c=>{ const m=es.filter(e=>e.moment===c); h+='<td>'+(m.map(cell).join('<br>')||'<span style="color:#ccc">–</span>')+'</td>'; });
     const o=es.filter(e=>!CARNET_COLS.includes(e.moment)); h+='<td>'+(o.map(cell).join('<br>')||'<span style="color:#ccc">–</span>')+'</td></tr>';
   });
-  h+=`</tbody></table><p class="hint">Valeurs en ${unitLbl()}. Vert : dans l'objectif · orange : un peu haut · rouge : haut · bleu : bas.<br>Objectifs : à jeun ≤ ${fmt(S().tJeun)}, ${S().delay} après repas ≤ ${fmt(target('dej'))}.</p>`;
+  h+=`</tbody></table><p class="hint">${ui.carnet&&all.length>withData.length?`<b>${withData.length} jours affichés sur ${all.length}.</b> Touchez « Tout » pour voir l'historique complet.<br>`:''}Valeurs en ${unitLbl()}. Vert : dans l'objectif · orange (↑) : un peu haut, moins de ${fmt(15)} au-dessus · rouge (↑↑) : haut · bleu (↓) : bas · gris : sans objectif.<br>Objectifs : à jeun &lt; ${fmt(S().tJeun)}, ${dl()} après repas &lt; ${fmt(target('dej'))}.</p>`;
   $('carnet').innerHTML=h;
 }
-function cell(e){ const s=status(e); return `<span class="cell" style="background:${s.bg};color:${s.c}" title="${hm(e.ts)}">${fmt(e.value)}</span>`; }
+function cell(e){ const s=status(e); const mark={warn:' ↑',high:' ↑↑',low:' ↓'}[s.k]||''; return `<span class="cell ${mark?'out':''}" style="background:${s.bg};color:${s.tc}" title="${hm(e.ts)}">${fmt(e.value)}${mark}</span>`; }
+$('cRange').querySelectorAll('button').forEach(b=>b.onclick=()=>{ ui.carnet=+b.dataset.d; $('cRange').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); renderCarnet(); });
 $('printBtn').onclick=()=>window.print();
 $('csvBtn').onclick=()=>{
   const rows=[['date','heure','type','moment','valeur','unite','quantite','note']];
-  db.entries.slice().sort((a,b)=>a.ts<b.ts?-1:1).forEach(e=>rows.push([e.ts.slice(0,10),hm(e.ts),TYPES.find(t=>t.id===e.type).label,e.type==='gly'?mom(e.moment).label:'',e.type==='gly'?fmt(e.value):'',e.type==='gly'?unitLbl():'',e.amount??'',e.note??'']));
-  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
-  download('glycemie-'+ymd(new Date())+'.csv','﻿'+csv,'text/csv');
+  db.entries.slice().sort((a,b)=>a.ts<b.ts?-1:1).forEach(e=>rows.push([e.ts.slice(0,10),hm(e.ts),TYPES.find(t=>t.id===e.type).label,e.type==='gly'?mom(e.moment).label:'',e.type==='gly'?fmt(e.value):'',e.type==='gly'?unitLbl():'',e.amount!=null?num(e.amount):'',e.note??'']));
+  // Prefix cells starting with = + - @ so Excel never reads them as formulas.
+  const csv=rows.map(r=>r.map(v=>{ v=String(v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }).join(';')).join('\r\n');
+  shareFile('glycemie-'+ymd(new Date())+'.csv','﻿'+csv,'text/csv');
 };
+// iPhone home-screen apps handle the share sheet better than blob downloads.
+async function shareFile(name,content,type){
+  try{ const f=new File([content],name,{type}); if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return true; } }
+  catch(e){ if(e && e.name==='AbortError') return false; }
+  download(name,content,type); return true;
+}
 function download(name,content,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
 
 /* ---------- stats ---------- */
 $('range').querySelectorAll('button').forEach(b=>b.onclick=()=>{ ui.range=+b.dataset.d; $('range').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); renderStats(); });
 function renderStats(){
   const since=Date.now()-ui.range*86400000;
-  const es=gly().filter(e=>new Date(e.ts)>=since);
+  const es=judged(gly()).filter(e=>new Date(e.ts)>=since);
   if(!es.length){ $('stats').innerHTML='<div class="card empty">Pas encore de mesures sur cette période.</div>'; return; }
   const ok=es.filter(e=>status(e).k==='ok').length, hi=es.filter(e=>['warn','high'].includes(status(e).k)).length, lo=es.filter(e=>status(e).k==='low').length;
   const pct=Math.round(ok/es.length*100);
@@ -559,30 +604,48 @@ function renderStats(){
 /* ---------- profil ---------- */
 function renderProfil(){
   const s=S();
+  // Draft in mg/dL so switching unit or 1 h/2 h converts the fields instead of misreading them.
+  const dr={unit:s.unit, delay:s.delay, tJeun:s.tJeun, tPost1:s.tPost1, tPost2:s.tPost2, tLow:s.tLow};
   $('profilForm').innerHTML=`
     <label class="f">Prénom</label><input class="inp" id="pName" value="${esc(s.name)}" placeholder="Votre prénom">
-    <label class="f">Date prévue d'accouchement (terme)</label><input class="inp" id="pTerme" type="date" value="${s.terme}">
+    <label class="f">Date prévue d'accouchement (terme)</label><input class="inp" id="pTerme" type="date" value="${esc(s.terme)}">
     <label class="f">Unité</label>
-    <div class="chips" id="pUnit"><button class="chip ${s.unit==='gl'?'on':''}" data-v="gl">g/L</button><button class="chip ${s.unit==='mg'?'on':''}" data-v="mg">mg/dL</button></div>
+    <div class="chips" id="pUnit"><button class="chip" data-v="gl">g/L</button><button class="chip" data-v="mg">mg/dL</button></div>
     <label class="f">Mesure après les repas</label>
-    <div class="chips" id="pDelay"><button class="chip ${s.delay==='1h'?'on':''}" data-v="1h">1 h après</button><button class="chip ${s.delay==='2h'?'on':''}" data-v="2h">2 h après</button></div>
-    <label class="f">Objectifs (${unitLbl()})</label>
+    <div class="chips" id="pDelay"><button class="chip" data-v="1h">1 h après</button><button class="chip" data-v="2h">2 h après</button></div>
+    <label class="f" id="pObjLbl"></label>
     <div class="grid2">
-      <div><div class="hint">À jeun / avant repas ≤</div><input class="inp" id="pJeun" inputmode="decimal" value="${fmt(s.tJeun)}"></div>
-      <div><div class="hint">${s.delay} après repas ≤</div><input class="inp" id="pPost" inputmode="decimal" value="${fmt(s.delay==='1h'?s.tPost1:s.tPost2)}"></div>
-      <div><div class="hint">Alerte glycémie basse &lt;</div><input class="inp" id="pLow" inputmode="decimal" value="${fmt(s.tLow)}"></div>
+      <div><div class="hint">À jeun / avant repas &lt;</div><input class="inp" id="pJeun" inputmode="decimal"></div>
+      <div><div class="hint" id="pPostLbl"></div><input class="inp" id="pPost" inputmode="decimal"></div>
+      <div><div class="hint">Alerte glycémie basse &lt;</div><input class="inp" id="pLow" inputmode="decimal"></div>
     </div>
-    <p class="hint">Valeurs par défaut : recommandations françaises pour le diabète gestationnel (à jeun ≤ 0,95 g/L, 2 h après repas ≤ 1,20 g/L). Votre médecin peut fixer d'autres objectifs.</p>
+    <p class="hint">Valeurs par défaut : recommandations françaises pour le diabète gestationnel (à jeun &lt; 0,95 g/L, 1 h après repas &lt; 1,40 g/L, 2 h après repas &lt; 1,20 g/L). Votre médecin peut fixer d'autres objectifs.</p>
     <button class="btn primary" id="pSave" style="width:100%;margin-top:10px">Enregistrer</button>`;
-  const chips=(id)=>$(id).querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ $(id).querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); });
-  chips('pUnit'); chips('pDelay');
+  const postKey=()=>dr.delay==='1h'?'tPost1':'tPost2';
+  const readFields=()=>{ // parse what is typed, in the unit currently shown
+    const j=toMgU($('pJeun').value,dr.unit), p=toMgU($('pPost').value,dr.unit), l=toMgU($('pLow').value,dr.unit);
+    if(!isNaN(j)) dr.tJeun=j; if(!isNaN(p)) dr[postKey()]=p; if(!isNaN(l)) dr.tLow=l;
+  };
+  const fill=()=>{
+    $('pUnit').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.v===dr.unit));
+    $('pDelay').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.v===dr.delay));
+    $('pObjLbl').textContent='Objectifs ('+(dr.unit==='gl'?'g/L':'mg/dL')+')';
+    $('pPostLbl').innerHTML=(dr.delay==='1h'?'1 h':'2 h')+' après repas &lt;';
+    $('pJeun').value=fmtU(dr.tJeun,dr.unit); $('pPost').value=fmtU(dr[postKey()],dr.unit); $('pLow').value=fmtU(dr.tLow,dr.unit);
+  };
+  fill();
+  $('pUnit').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ readFields(); dr.unit=c.dataset.v; fill(); });
+  $('pDelay').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ readFields(); dr.delay=c.dataset.v; fill(); });
   $('pSave').onclick=()=>{
-    const jeun=toMg($('pJeun').value), post=toMg($('pPost').value), low=toMg($('pLow').value); // parsed in current unit
-    s.name=$('pName').value.trim(); s.terme=$('pTerme').value;
-    if(!isNaN(jeun)) s.tJeun=jeun; if(!isNaN(low)) s.tLow=low;
-    if(!isNaN(post)){ if(s.delay==='1h') s.tPost1=post; else s.tPost2=post; }
-    s.unit=$('pUnit').querySelector('.on').dataset.v; s.delay=$('pDelay').querySelector('.on').dataset.v;
-    save(); renderProfil(); toast('Enregistré');
+    const j=toMgU($('pJeun').value,dr.unit), p=toMgU($('pPost').value,dr.unit), l=toMgU($('pLow').value,dr.unit);
+    const u=v=>fmtU(v,dr.unit);
+    if(isNaN(j)||j<70||j>130) return toast('Objectif à jeun : entre '+u(70)+' et '+u(130));
+    if(isNaN(p)||p<100||p>200) return toast('Objectif après repas : entre '+u(100)+' et '+u(200));
+    if(isNaN(l)||l<40||l>80) return toast('Alerte basse : entre '+u(40)+' et '+u(80));
+    if(l>=j) return toast('L\'alerte basse doit être sous l\'objectif à jeun');
+    dr.tJeun=j; dr[postKey()]=p; dr.tLow=l;
+    Object.assign(s, dr, {name:$('pName').value.trim(), terme:$('pTerme').value});
+    if(save()){ renderProfil(); toast('Enregistré'); }
   };
 }
 $('backupBtn').onclick=()=>doBackup();
@@ -615,13 +678,14 @@ function renderBackupReminder(){
 }
 $('restoreInp').onchange=async e=>{
   const f=e.target.files[0]; if(!f) return;
-  try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.entries)) throw 0;
-    if(!confirm('Remplacer les données actuelles par cette sauvegarde ?')) return;
-    db={settings:{...DEFAULTS,...d.settings}, entries:d.entries, onboarded:true}; save(); toast('Sauvegarde restaurée'); go('home');
-  }catch(_){ toast('Fichier de sauvegarde invalide'); }
   e.target.value='';
+  try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.entries)) throw 0;
+    const nd=fromData(d);
+    if(!confirm('Remplacer les données actuelles par cette sauvegarde ('+nd.entries.length+' éléments) ?')) return;
+    db=nd; if(save()){ toast('Sauvegarde restaurée'); go('home'); armNotification(); }
+  }catch(_){ toast('Fichier de sauvegarde invalide'); }
 };
-$('resetBtn').onclick=()=>{ if(confirm('Effacer toutes les mesures et réglages ? Cette action est définitive.')){ db={settings:{...DEFAULTS},entries:[],onboarded:false}; save(); ui.ob=0; go('onboard'); } };
+$('resetBtn').onclick=()=>{ if(!confirm('Avez-vous fait une sauvegarde ? Sinon, annulez et touchez « Sauvegarder » d\'abord.')) return; if(confirm('Effacer toutes les mesures et réglages ? Cette action est définitive.')){ db={settings:{...DEFAULTS},entries:[],onboarded:false}; save(); ui.ob=0; go('onboard'); } };
 
 /* ---------- add sheet ---------- */
 function openAdd(type, presetMoment){
@@ -629,7 +693,8 @@ function openAdd(type, presetMoment){
   const now=new Date(); const isToday=ui.day===ymd(now);
   const dateVal=ui.day, timeVal=isToday? hm(now.toISOString()) : '12:00';
   const h=now.getHours();
-  const guess = !isToday ? 'jeun' : h<10 ? 'jeun' : h<12 ? 'pdj' : h<17 ? 'dej' : 'din';
+  // Only pre-select "À jeun" early in the morning if not measured yet; otherwise she must pick (wrong moment = wrong target).
+  const guess = isToday && h>=4 && h<10 && !ofDay(ui.day,'gly').some(e=>e.moment==='jeun') ? 'jeun' : null;
   let state={type, moment:presetMoment||guess};
   const draw=()=>{
     const t=state.type;
@@ -654,16 +719,19 @@ function openAdd(type, presetMoment){
     $('aOk').onclick=()=>{
       const d=$('aDate').value||dateVal, tm=$('aTime').value||'12:00';
       const local=d+'T'+tm;
+      if(new Date(local).getTime() > Date.now()+5*60000) return toast('La date et l\'heure ne peuvent pas être dans le futur');
       const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:t, ts:local, note:$('aNote').value.trim()};
       if(t==='gly'){ const v=toMg($('aVal').value);
         if(isNaN(v)||v<20||v>600){ toast(S().unit==='gl'?'Valeur entre 0,20 et 6,00 g/L':'Valeur entre 20 et 600 mg/dL'); return; }
+        if(!state.moment) return toast('Choisissez le moment de la mesure');
         e.value=v; e.moment=state.moment; }
       else if(t!=='repas'){ const a=parseFloat(String($('aAmt').value).replace(',','.')); if(isNaN(a)||a<=0){ toast('Indiquez une quantité'); return; } e.amount=a; }
       else if(!e.note){ toast('Décrivez le repas'); return; }
       db.entries.push(e);
-      if(t==='repas' && d===ymd(new Date())) startTimer(mealFromHour(+tm.slice(0,2)), new Date(local));
-      if(t==='gly' && db.timer && mom(e.moment).kind==='post') db.timer=null;
-      save(); ui.day=d; ui.type=t; closeSheet(); if(ui.screen!=='home') go('home'); else render();
+      if(t==='repas') maybeTimerFromMeal(e);
+      if(t==='gly' && db.timer && e.moment===db.timer.meal && new Date(e.ts) >= new Date(db.timer.start)) db.timer=null;
+      if(!save()) return;
+      ui.day=d; ui.type=t; closeSheet(); if(ui.screen!=='home') go('home'); else render();
       if(t==='gly'){ const s=status(e); toast(s.k==='ok'?'Enregistré · dans l\'objectif ✓':s.k==='low'?'Enregistré · glycémie basse':'Enregistré · '+s.t.toLowerCase()); } else toast('Enregistré');
     };
   };
@@ -671,7 +739,8 @@ function openAdd(type, presetMoment){
   document.body.classList.add('open');
 }
 function closeSheet(){ document.body.classList.remove('open'); }
-$('sheetBg').onclick=closeSheet;
+// Tapping outside first just closes the keyboard, so a typed value is never lost by accident.
+$('sheetBg').onclick=()=>{ const a=document.activeElement; if(a && a.matches && a.matches('#sheet input')) a.blur(); else closeSheet(); };
 $('addBtn').onclick=()=>openAdd();
 
 /* ---------- onboarding ---------- */
@@ -690,8 +759,8 @@ function renderOnboard(){
       <p class="hint">Facultatif, modifiable plus tard dans le profil.</p><div class="grow"></div></div>`,
     ()=>`<div class="ob"><div class="bell">🎯</div><h1>Vos objectifs</h1><p>Par défaut, les objectifs français du diabète gestationnel. Si votre médecin vous a donné d'autres valeurs, vous pourrez les changer dans le profil.</p>
       <div class="stack">
-        <div class="notif"><div class="e">☀️</div><div><b>À jeun : 0,95 g/L maximum</b><span>Avant le petit-déjeuner</span></div></div>
-        <div class="notif"><div class="e">🍽️</div><div><b>2 h après repas : 1,20 g/L maximum</b><span>Après petit-déj, déjeuner et dîner</span></div></div>
+        <div class="notif"><div class="e">☀️</div><div><b>À jeun : moins de 0,95 g/L</b><span>Avant le petit-déjeuner</span></div></div>
+        <div class="notif"><div class="e">🍽️</div><div><b>2 h après repas : moins de 1,20 g/L</b><span>Après petit-déj, déjeuner et dîner</span></div></div>
       </div>
       <label class="f">Vous mesurez après les repas…</label>
       <div class="chips" id="oDelay"><button class="chip ${S().delay==='2h'?'on':''}" data-v="2h">2 h après</button><button class="chip ${S().delay==='1h'?'on':''}" data-v="1h">1 h après (objectif 1,40)</button></div>
@@ -712,7 +781,17 @@ function renderOnboard(){
 
 /* ---------- meal timer (measure 1 h / 2 h after the meal) ---------- */
 const MEALS={pdj:'petit-déjeuner',dej:'déjeuner',din:'dîner'};
-function mealFromHour(h){ return h<11 ? 'pdj' : h<16 ? 'dej' : 'din'; }
+function mealFromHour(h){ return h>=4 && h<11 ? 'pdj' : h>=11 && h<15 ? 'dej' : h>=18 || h<4 ? 'din' : null; } // 15-18 h = snack, no timer
+function buttonMeal(h){ return mealFromHour(h) || (h<17 ? 'dej' : 'din'); }
+function expireTimer(){ if(db.timer && Date.now() > new Date(db.timer.due).getTime()+4*3600000){ db.timer=null; save(); } }
+function maybeTimerFromMeal(e){
+  const start=new Date(e.ts), meal=mealFromHour(start.getHours());
+  if(!meal || db.timer) return;
+  const due=start.getTime()+delayMin()*60000;
+  if(due <= Date.now()) return; // meal logged afterwards: no reminder
+  if(ofDay(e.ts.slice(0,10),'gly').some(g=>g.moment===meal && g.ts>=e.ts)) return;
+  startTimer(meal, start);
+}
 function dl(){ return S().delay==='1h' ? '1 h' : '2 h'; }
 function delayMin(){ return S().delay==='1h' ? 60 : 120; }
 function startTimer(meal, at){
@@ -725,10 +804,11 @@ function startTimer(meal, at){
 function renderTimer(){
   const slot=$('timerSlot'); if(!slot) return;
   if(ui.day!==ymd(new Date())){ slot.innerHTML=''; return; }
+  expireTimer();
   const t=db.timer;
   if(!t){
-    const m=mealFromHour(new Date().getHours());
-    slot.innerHTML=`<button class="start-meal" id="tStart"><span class="e">🍽️</span><span><b>Je viens de finir mon ${MEALS[m]}</b><span>Je vous rappelle de mesurer ${dl()} après</span></span></button>`;
+    const m=buttonMeal(new Date().getHours());
+    slot.innerHTML=`<button class="start-meal" id="tStart"><span class="e">🍽️</span><span><b>Je viens de finir mon ${MEALS[m]}</b><span>Lance un minuteur de ${dl()} jusqu'à la mesure</span></span></button>`;
     $('tStart').onclick=()=>startTimer(m);
     return;
   }
@@ -741,7 +821,7 @@ function renderTimer(){
   slot.innerHTML=`<div class="timer ${due?'due':''}">
     <div class="ring"><svg width="58" height="58"><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#ffffff55':'#eeeefa'}" stroke-width="5"/><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#fff':'var(--violet)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${lbl}</b></div>
     <div class="tx"><b>${due ? (late?'Mesure en retard':'C’est l’heure de mesurer') : 'Mesure à '+hm(t.due)}</b>
-      <span>${dl()} après le ${MEALS[t.meal]} (fini à ${hm(t.start)})${late?' · notez quand même la valeur':''}</span>
+      <span>${dl()} après le ${MEALS[t.meal]} (fini à ${hm(t.start)})${late?' · notez quand même la valeur':due?'':'. L\'app ne peut pas sonner si elle est fermée : ajoutez le rappel à l\'agenda.'}</span>
       <div class="acts">${due?'<button id="tMeasure">Saisir ma glycémie</button>':'<button id="tCal">Rappel dans l’agenda</button>'}<button class="lite" id="tCancel">Annuler</button></div>
     </div></div>`;
   if($('tMeasure')) $('tMeasure').onclick=()=>openAdd('gly', t.meal);
@@ -752,12 +832,13 @@ function calendarReminder(t){
   const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const due=new Date(t.due), end=new Date(due.getTime()+10*60000);
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Douce Glycemie//FR','BEGIN:VEVENT','UID:'+Date.now()+'@douce-glycemie','DTSTAMP:'+z(new Date()),'DTSTART:'+z(due),'DTEND:'+z(end),
-    'SUMMARY:Glycémie '+S().delay+' après le '+MEALS[t.meal],'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Mesurer la glycémie','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  download('rappel-glycemie.ics', ics, 'text/calendar');
+    'SUMMARY:Glycémie '+dl()+' après le '+MEALS[t.meal],'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Mesurer la glycémie','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  shareFile('rappel-glycemie.ics', ics, 'text/calendar');
 }
 let notifTimer=null;
 function armNotification(){
   clearTimeout(notifTimer);
+  expireTimer();
   const t=db.timer; if(!t || t.notified) return;
   const wait=new Date(t.due).getTime()-Date.now();
   const fire=()=>{
@@ -772,7 +853,19 @@ function armNotification(){
   if(wait<=0) fire(); else notifTimer=setTimeout(fire, Math.min(wait, 2147483000));
 }
 setInterval(()=>{ if(ui.screen==='home') renderTimer(); }, 30000);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ armNotification(); if(ui.screen==='home') renderTimer(); } });
+function checkDayChange(){
+  const t=ymd(new Date()); if(t===ui.today) return;
+  if(ui.day===ui.today) ui.day=t; // app left open overnight: follow the new day
+  ui.today=t; render();
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ checkDayChange(); armNotification(); if(ui.screen==='home') renderTimer(); } });
+setInterval(checkDayChange, 60000);
+function renderInstall(){
+  const slot=$('installSlot'); if(!slot) return;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const standalone=navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  slot.innerHTML = ios && !standalone ? `<div class="banner"><b>Installez l'app avant de noter vos mesures.</b> Dans Safari, touchez le bouton Partager puis « Sur l'écran d'accueil », et ouvrez l'app depuis la nouvelle icône. Les mesures notées ici dans Safari ne seront pas reprises dans l'app.</div>` : '';
+}
 
 /* ---------- start ---------- */
 go(db.onboarded || db.entries.length ? 'home' : 'onboard');
