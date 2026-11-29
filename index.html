@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Douce Glycémie</title>
+<meta name="description" content="Suivi de la glycémie pendant la grossesse">
+<meta name="theme-color" content="#eef0ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Glycémie">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d1d2b; --muted:#8a8aa0; --line:#ececf4; --card:#ffffffcc; --card-solid:#fff;
+  --violet:#7b7fe6; --violet-2:#a3a6f5; --violet-soft:#eef0ff;
+  --ok:#2fb96b; --warn:#f0932b; --high:#e5484d; --low:#3b82f6;
+  --radius:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:Urbanist,system-ui,-apple-system,sans-serif;color:var(--ink);
+  background:#f6f4fb;
+  background-image:
+    radial-gradient(120% 60% at 0% 0%, #d9f7ee 0%, transparent 55%),
+    radial-gradient(90% 60% at 100% 0%, #e3e1ff 0%, transparent 60%),
+    radial-gradient(100% 60% at 100% 100%, #ffe7dc 0%, transparent 60%);
+  background-attachment:fixed;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{max-width:480px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(110px + env(safe-area-inset-bottom))}
+.screen{display:none;animation:fade .25s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 16px}
+.hello small{display:block;color:var(--muted);font-size:14px}
+.hello b{font-size:22px;font-weight:600}
+.round{width:44px;height:44px;border-radius:50%;background:var(--card-solid);display:grid;place-items:center;box-shadow:0 4px 14px #7b7fe61a}
+.sa-chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:#5d5fc4;background:#fff9;border:1px solid #dcdcff;border-radius:99px;padding:4px 10px;margin-top:6px}
+
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:18px}
+.day{border-radius:18px;padding:8px 0;text-align:center;background:#ffffff80;border:1.5px solid transparent;position:relative}
+.day .n{font-size:16px;font-weight:600}
+.day .w{font-size:11px;color:var(--muted)}
+.day.sel{background:#fff;border-color:var(--ink)}
+.day .dot{position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%}
+
+/* advice */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#5aa39a;background:#ffffffb0;border-radius:99px;padding:5px 11px}
+.advice{font-size:28px;line-height:1.15;font-weight:400;margin:10px 0 18px;letter-spacing:-.3px}
+
+/* pills */
+.pills{display:flex;gap:10px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+.pill{flex:0 0 auto;height:52px;min-width:52px;border-radius:99px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px;color:var(--ink);box-shadow:0 4px 14px #7b7fe614}
+.pill .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.pill.on{background:linear-gradient(90deg,var(--violet),var(--violet-2));color:#fff;padding-right:18px}
+.pill.on .ic{background:#fff;color:var(--violet)}
+.pill .lbl{display:none;font-size:15px;font-weight:500}
+.pill.on .lbl{display:inline}
+
+/* segmented */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#ffffff70;border-radius:16px 16px 0 0;padding:4px 4px 0}
+.seg button{padding:11px;border-radius:14px 14px 0 0;color:var(--muted);font-size:15px}
+.seg button.on{background:#fff;color:var(--ink);font-weight:500}
+.card{background:var(--card-solid);border-radius:var(--radius);padding:16px;box-shadow:0 6px 24px #6a6ad014}
+.seg + .card{border-top-left-radius:0}
+.seg.right-on + .card{border-top-left-radius:var(--radius);border-top-right-radius:0}
+
+.bg-head{display:flex;justify-content:space-between;align-items:flex-start}
+.bg-title{font-size:17px;font-weight:500}
+.plus{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:22px;line-height:1}
+.big{display:flex;align-items:flex-end;gap:6px;margin:6px 0 2px}
+.big .v{font-size:46px;font-weight:600;line-height:1}
+.big .u{font-size:13px;color:var(--muted);margin-bottom:6px;line-height:1.2}
+.trend{font-size:13px;display:flex;align-items:center;gap:4px}
+.sub{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:26px 8px;font-size:15px}
+
+/* chart */
+.chart{width:100%;height:190px;margin-top:10px;display:block}
+.chart text{font-family:Urbanist,sans-serif;font-size:10px;fill:#a0a0b5}
+
+/* report list */
+.rep-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rep-head b{font-size:17px;font-weight:500}
+.link{color:var(--violet);font-size:14px}
+.cols{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#55556a;padding:6px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:6px 1fr auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .bar{width:6px;height:34px;border-radius:4px}
+.row .val{font-size:20px;font-weight:500}
+.row .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
+.row .mom{font-size:12px;color:var(--muted)}
+.row .tm{font-size:14px;color:#55556a}
+.row .del{width:30px;height:30px;border-radius:50%;color:#b8b8c8;display:grid;place-items:center}
+.tag{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600}
+
+/* carnet */
+h1.page{font-size:28px;font-weight:600;margin:8px 0 4px;letter-spacing:-.3px}
+p.lead{color:var(--muted);margin:0 0 16px;font-size:15px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13px}
+.tbl th{font-weight:600;color:#55556a;font-size:11.5px;text-align:center;padding:0 2px}
+.tbl th:first-child{text-align:left}
+.tbl td{background:#fff;text-align:center;padding:9px 2px;font-weight:600}
+.tbl td:first-child{text-align:left;padding-left:12px;border-radius:12px 0 0 12px;font-weight:500;color:#55556a}
+.tbl td:last-child{border-radius:0 12px 12px 0}
+.cell{display:inline-block;min-width:38px;padding:3px 4px;border-radius:8px}
+.actions{display:flex;gap:10px;margin:14px 0}
+.btn{flex:1;padding:14px;border-radius:16px;background:#fff;font-weight:600;box-shadow:0 4px 14px #7b7fe614;text-align:center}
+.btn.primary{background:linear-gradient(90deg,var(--violet),var(--violet-2));color:#fff}
+.btn.ghost{background:transparent;box-shadow:none;color:var(--muted);font-weight:500}
+
+/* stats */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.kpi .k{font-size:34px;font-weight:600}
+.kpi .l{font-size:13px;color:var(--muted)}
+.mbar{margin:12px 0}
+.mbar .t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.mbar .track{height:10px;border-radius:99px;background:#f0f0f6;overflow:hidden}
+.mbar .fill{height:100%;border-radius:99px}
+.range{display:flex;gap:8px;margin-bottom:14px}
+.range button{padding:8px 14px;border-radius:99px;background:#ffffff90;font-size:14px}
+.range button.on{background:var(--ink);color:#fff}
+
+/* forms */
+label.f{display:block;margin:14px 0 6px;font-size:14px;color:#55556a;font-weight:500}
+.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:16px}
+.inp:focus{outline:none;border-color:var(--violet)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 13px;border-radius:99px;background:#f3f3fa;font-size:14px}
+.chip.on{background:var(--ink);color:#fff}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+.note{font-size:13px;color:#6b6b80;background:#ffffffa0;border-radius:14px;padding:12px 14px;line-height:1.45;margin-top:16px}
+
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:#1d1d2b55;opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;transform:translate(-50%,105%);background:#fff;border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:41;max-height:92vh;overflow:auto}
+.open .sheet-bg{opacity:1;pointer-events:auto}
+.open .sheet{transform:translate(-50%,0)}
+.grab{width:40px;height:5px;border-radius:9px;background:#e2e2ec;margin:0 auto 12px}
+.sheet h2{margin:0 0 4px;font-size:22px;font-weight:600}
+.valinp{font-size:44px;font-weight:600;text-align:center;border:0;width:100%;padding:8px 0;background:transparent}
+.valinp:focus{outline:none}
+.valwrap{background:#f6f6fc;border-radius:20px;padding:8px;text-align:center;margin-top:10px}
+.preview{font-size:14px;font-weight:600;min-height:20px;margin-top:2px}
+
+/* nav */
+nav.tab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 36px);max-width:444px;background:#fff;border-radius:99px;display:flex;justify-content:space-around;align-items:center;padding:8px;box-shadow:0 10px 30px #5b5bb026;z-index:30}
+nav.tab button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#9a9ab0}
+nav.tab button.on{background:var(--violet);color:#fff}
+nav.tab button.add{background:var(--ink);color:#fff}
+
+/* onboarding */
+.ob{min-height:calc(100vh - 140px);display:flex;flex-direction:column}
+.ob .bell{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;margin:30px 0 18px;box-shadow:0 6px 18px #7b7fe61f}
+.ob h1{font-size:34px;font-weight:600;margin:0 0 10px;letter-spacing:-.5px;line-height:1.1}
+.ob p{color:#6b6b80;font-size:16px;line-height:1.45;margin:0}
+.ob .grow{flex:1}
+.stack{margin:26px 0;display:grid;gap:10px}
+.notif{background:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px #6a6ad014}
+.notif .e{width:36px;height:36px;border-radius:50%;background:#f6f6fc;display:grid;place-items:center;font-size:18px}
+.notif b{font-size:14px;font-weight:600;display:block}
+.notif span{font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;margin:16px 0}
+.dots i{width:7px;height:7px;border-radius:9px;background:#d6d6e6}
+.dots i.on{width:20px;background:var(--violet)}
+
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-150%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;transition:.3s;z-index:60}
+.toast.show{transform:translate(-50%,0)}
+
+@media print{
+  body{background:#fff}
+  nav.tab,.actions,.no-print,.top{display:none!important}
+  .screen{display:none!important}
+  #s-carnet{display:block!important}
+  .tbl td{border:1px solid #ddd}
+  .app{padding:0;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ONBOARDING -->
+  <section class="screen" id="s-onboard"></section>
+
+  <!-- HOME -->
+  <section class="screen" id="s-home">
+    <div class="top">
+      <div class="hello">
+        <small id="greet">Bonjour,</small>
+        <b id="hname">…</b>
+        <div class="sa-chip" id="sa"></div>
+      </div>
+      <button class="round" data-go="profil" aria-label="Profil">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      </button>
+    </div>
+
+    <div class="week" id="week"></div>
+
+    <span class="badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+      Conseil du jour
+    </span>
+    <div class="advice" id="advice"></div>
+
+    <div class="pills" id="pills"></div>
+
+    <div class="seg" id="seg">
+      <button data-mode="jour" class="on">Courbe du jour</button>
+      <button data-mode="liste">Relevés</button>
+    </div>
+    <div class="card" id="homeCard"></div>
+  </section>
+
+  <!-- CARNET -->
+  <section class="screen" id="s-carnet">
+    <h1 class="page">Mon carnet</h1>
+    <p class="lead">Le tableau à montrer à votre diabétologue ou sage-femme.</p>
+    <div class="actions no-print">
+      <button class="btn primary" id="printBtn">Imprimer / PDF</button>
+      <button class="btn" id="csvBtn">Exporter CSV</button>
+    </div>
+    <div id="carnet"></div>
+  </section>
+
+  <!-- STATS -->
+  <section class="screen" id="s-stats">
+    <h1 class="page">Bilan</h1>
+    <p class="lead">Part de vos mesures dans les objectifs.</p>
+    <div class="range" id="range">
+      <button data-d="7" class="on">7 jours</button>
+      <button data-d="14">14 jours</button>
+      <button data-d="30">30 jours</button>
+    </div>
+    <div id="stats"></div>
+  </section>
+
+  <!-- PROFIL -->
+  <section class="screen" id="s-profil">
+    <h1 class="page">Profil & objectifs</h1>
+    <p class="lead">Ajustez les objectifs selon les consignes de votre médecin.</p>
+    <div class="card" id="profilForm"></div>
+    <div class="actions">
+      <button class="btn" id="backupBtn">Sauvegarder</button>
+      <label class="btn" style="cursor:pointer">Restaurer<input type="file" accept="application/json" id="restoreInp" hidden></label>
+    </div>
+    <button class="btn ghost" id="resetBtn" style="width:100%">Tout effacer</button>
+    <div class="note">Vos données restent uniquement sur ce téléphone. Rien n'est envoyé sur internet. Pensez à faire une sauvegarde de temps en temps.<br><br>Cette application aide à tenir le carnet. Elle ne remplace pas l'avis de votre médecin, diabétologue ou sage-femme.</div>
+  </section>
+</div>
+
+<nav class="tab" id="nav">
+  <button data-go="home" class="on" aria-label="Accueil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+  <button data-go="carnet" aria-label="Carnet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
+  <button class="add" id="addBtn" aria-label="Ajouter"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-go="stats" aria-label="Bilan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button>
+  <button data-go="profil" aria-label="Profil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+</nav>
+
+<div id="sheetWrap">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- constants ---------- */
+const MOMENTS = [
+  {id:'jeun',  label:'À jeun',            short:'À jeun',    kind:'pre'},
+  {id:'pdj',   label:'Après petit-déj.',  short:'Petit-déj', kind:'post'},
+  {id:'dej',   label:'Après déjeuner',    short:'Déjeuner',  kind:'post'},
+  {id:'din',   label:'Après dîner',       short:'Dîner',     kind:'post'},
+  {id:'avant', label:'Avant un repas',    short:'Avant rep.',kind:'pre'},
+  {id:'autre', label:'Autre',             short:'Autre',     kind:'other'},
+];
+const TYPES = [
+  {id:'gly', label:'Glycémie', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>'},
+  {id:'repas', label:'Repas', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 7c-2-2-6-1.5-6 3.5S9 21 12 19c3 2 6-3.5 6-8.5S14 5 12 7zM12 7c0-2 1-3.5 3-4"/></svg>'},
+  {id:'insu', label:'Insuline', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 2l4 4M20 4l-9.5 9.5M14 6l4 4M8.5 11.5l4 4M3 21l4-4M6.5 13.5l4 4 5-5-4-4z"/></svg>'},
+  {id:'acti', label:'Activité', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-4 4 1 2 4 3 1"/></svg>'},
+];
+const DEFAULTS = {name:'', terme:'', unit:'gl', delay:'2h', tJeun:95, tPost1:140, tPost2:120, tLow:60};
+const KEY = 'douceglycemie.v1';
+
+/* ---------- state ---------- */
+let db = load();
+let ui = {screen:'home', day: ymd(new Date()), type:'gly', mode:'jour', range:7, ob:0};
+
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.entries) return {settings:{...DEFAULTS,...d.settings}, entries:d.entries, onboarded:!!d.onboarded}; }catch(e){}
+  return {settings:{...DEFAULTS}, entries:[], onboarded:false};
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast("Impossible d'enregistrer sur cet appareil"); } }
+const S = () => db.settings;
+
+/* ---------- helpers ---------- */
+function ymd(d){ const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+function parseYmd(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function hm(ts){ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmt(mg){ return S().unit==='gl' ? (mg/100).toFixed(2).replace('.',',') : String(Math.round(mg)); }
+function unitLbl(){ return S().unit==='gl' ? 'g/L' : 'mg/dL'; }
+function toMg(v){ v=parseFloat(String(v).replace(',','.')); if(isNaN(v)) return NaN; return S().unit==='gl' ? Math.round(v*100) : Math.round(v); }
+function mom(id){ return MOMENTS.find(m=>m.id===id) || MOMENTS[5]; }
+function target(m){ const s=S(); const k=mom(m).kind; if(k==='pre') return s.tJeun; return s.delay==='1h' ? s.tPost1 : s.tPost2; }
+function status(e){
+  const v=e.value, t=target(e.moment);
+  if(v < S().tLow) return {k:'low', c:'var(--low)', bg:'#e3edff', t:'Bas'};
+  if(v <= t) return {k:'ok', c:'var(--ok)', bg:'#dff6e8', t:'Dans l\'objectif'};
+  if(v <= t+15) return {k:'warn', c:'var(--warn)', bg:'#fdebd6', t:'Un peu haut'};
+  return {k:'high', c:'var(--high)', bg:'#fde0e0', t:'Haut'};
+}
+function gly(){ return db.entries.filter(e=>e.type==='gly'); }
+function ofDay(day, type){ return db.entries.filter(e=>e.ts.slice(0,10)===day && (!type || e.type===type)).sort((a,b)=>a.ts<b.ts?-1:1); }
+function weeksSA(dateStr){
+  if(!S().terme) return null;
+  const diff = (parseYmd(S().terme) - parseYmd(dateStr))/86400000;
+  const daysPreg = 280 - diff + 14; // SA counted from last period (= +2 weeks vs conception)
+  if(daysPreg < 0 || daysPreg > 320) return null;
+  return {w:Math.floor(daysPreg/7), d:Math.floor(daysPreg%7)};
+}
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+const $ = id => document.getElementById(id);
+
+/* ---------- navigation ---------- */
+function go(screen){
+  ui.screen=screen;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id==='s-'+screen));
+  document.querySelectorAll('nav.tab [data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===screen));
+  $('nav').style.display = screen==='onboard' ? 'none' : '';
+  render(); window.scrollTo(0,0);
+}
+document.addEventListener('click', e=>{
+  const g=e.target.closest('[data-go]'); if(g){ go(g.dataset.go); }
+});
+
+/* ---------- render ---------- */
+function render(){
+  if(ui.screen==='home') renderHome();
+  if(ui.screen==='carnet') renderCarnet();
+  if(ui.screen==='stats') renderStats();
+  if(ui.screen==='profil') renderProfil();
+  if(ui.screen==='onboard') renderOnboard();
+}
+
+function renderHome(){
+  const h=new Date().getHours();
+  $('greet').textContent = h<5||h>=18 ? 'Bonsoir,' : 'Bonjour,';
+  $('hname').textContent = S().name || 'Maman';
+  const sa=weeksSA(ui.day);
+  $('sa').style.display = sa ? '' : 'none';
+  if(sa) $('sa').innerHTML = '🤰 '+sa.w+' SA'+(sa.d? ' + '+sa.d+' j':'');
+
+  // week strip centered on selected day (ends today at latest)
+  const sel=parseYmd(ui.day), today=parseYmd(ymd(new Date()));
+  let start=new Date(sel); start.setDate(sel.getDate()-3);
+  let end=new Date(start); end.setDate(start.getDate()+6);
+  if(end>today){ start=new Date(today); start.setDate(today.getDate()-6); }
+  const wd=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+  let wh='';
+  for(let i=0;i<7;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i); const k=ymd(d);
+    const es=ofDay(k,'gly'); let dot='';
+    if(es.length){ const worst=es.map(status).reduce((a,b)=>rank(b)>rank(a)?b:a); dot=`<i class="dot" style="background:${worst.c}"></i>`; }
+    wh+=`<button class="day ${k===ui.day?'sel':''}" data-day="${k}"><div class="n">${d.getDate()}</div><div class="w">${wd[d.getDay()]}</div>${dot}</button>`;
+  }
+  $('week').innerHTML=wh;
+  $('week').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{ui.day=b.dataset.day; renderHome();});
+
+  $('advice').textContent = advice();
+
+  $('pills').innerHTML = TYPES.map(t=>`<button class="pill ${t.id===ui.type?'on':''}" data-type="${t.id}"><span class="ic">${t.icon}</span><span class="lbl">${t.label}</span></button>`).join('');
+  $('pills').querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{ui.type=b.dataset.type; renderHome();});
+
+  const seg=$('seg');
+  seg.querySelectorAll('button')[0].textContent = ui.type==='gly' ? 'Courbe du jour' : 'Résumé';
+  seg.querySelectorAll('button').forEach(b=>{ b.classList.toggle('on', b.dataset.mode===ui.mode); b.onclick=()=>{ui.mode=b.dataset.mode; renderHome();}; });
+  seg.classList.toggle('right-on', ui.mode==='liste');
+
+  $('homeCard').innerHTML = ui.mode==='jour' ? dayCard() : listCard();
+  const pb=$('homeCard').querySelector('.plus'); if(pb) pb.onclick=()=>openAdd(ui.type);
+  $('homeCard').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delEntry(b.dataset.del));
+  const sa2=$('homeCard').querySelector('[data-go-carnet]'); if(sa2) sa2.onclick=()=>go('carnet');
+}
+function rank(s){ return {ok:0,warn:1,high:2,low:3}[s.k]; }
+
+function advice(){
+  const today=ymd(new Date()); const es=ofDay(today,'gly');
+  const last=gly().sort((a,b)=>a.ts<b.ts?1:-1)[0];
+  const h=new Date().getHours();
+  if(!gly().length) return 'Ajoutez votre première glycémie avec le bouton +.';
+  if(last && status(last).k==='low') return 'Glycémie basse : prenez du sucre et recontrôlez dans 15 minutes.';
+  if(!es.some(e=>e.moment==='jeun') && h<11) return 'Pensez à votre glycémie à jeun, avant le petit-déjeuner.';
+  if(last && last.ts.slice(0,10)===today && status(last).k==='high') return 'Un peu de marche 10 à 15 minutes après le repas aide à faire baisser la glycémie.';
+  const week=gly().filter(e=>(Date.now()-new Date(e.ts))/86400000<7);
+  if(week.length>=5){ const ok=week.filter(e=>status(e).k==='ok').length/week.length; if(ok>=.8) return 'Belle semaine : '+Math.round(ok*100)+' % de vos mesures dans les objectifs.'; }
+  const tips=['Des féculents à chaque repas, en quantité modérée, aident à garder une glycémie stable.','Une collation l\'après-midi évite les grosses faims au dîner.','Les légumes en début de repas ralentissent la montée du sucre.','Notez ce que vous avez mangé quand une valeur est haute : ça aide pour la consultation.','Boire de l\'eau plutôt que des jus de fruits, même 100 % pur jus.'];
+  return tips[new Date().getDate()%tips.length];
+}
+
+function dayCard(){
+  if(ui.type!=='gly') return summaryCard();
+  const es=ofDay(ui.day,'gly');
+  const head=`<div class="bg-head"><div class="bg-title">Glycémie</div><button class="plus" aria-label="Ajouter">+</button></div>`;
+  if(!es.length) return head+`<div class="empty">Aucune mesure ce jour-là.<br>Touchez + pour en ajouter une.</div>`;
+  const last=es[es.length-1], st=status(last);
+  const prev=gly().filter(e=>e.ts<last.ts).sort((a,b)=>a.ts<b.ts?1:-1)[0];
+  let trend='';
+  if(prev){ const p=Math.round((last.value-prev.value)/prev.value*100); const up=p>0;
+    trend=`<div class="trend" style="color:${up?'var(--high)':'var(--ok)'}">${up?'↗':'↘'} ${Math.abs(p)} % ${up?'plus haut':'plus bas'} que la mesure précédente</div>`; }
+  return head+`<div class="big"><span class="v" style="color:${st.c}">${fmt(last.value)}</span><span class="u">${unitLbl()}<br>${mom(last.moment).label} · ${hm(last.ts)}</span></div>${trend}`+chart(es);
+}
+
+function chart(es){
+  const W=320,H=190,pl=30,pr=10,pt=12,pb=22;
+  const vals=es.map(e=>e.value);
+  const tPre=S().tJeun, tPost=target('dej');
+  let lo=Math.min(60,...vals)-10, hi=Math.max(160,...vals)+10;
+  const x=ts=>{ const d=new Date(ts); const m=d.getHours()*60+d.getMinutes(); return pl+(m-360)/(1380-360)*(W-pl-pr); }; // 6h → 23h
+  const xc=ts=>Math.max(pl,Math.min(W-pr,x(ts)));
+  const y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+  let g='';
+  // grid
+  const step=S().unit==='gl'?20:20;
+  for(let v=Math.ceil(lo/step)*step; v<=hi; v+=step){ g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#f0f0f6"/><text x="0" y="${y(v)+3}">${fmt(v)}</text>`; }
+  // target band
+  g+=`<rect x="${pl}" width="${W-pl-pr}" y="${y(tPost)}" height="${y(S().tLow)-y(tPost)}" fill="#2fb96b" opacity=".07"/>`;
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(tPost)}" y2="${y(tPost)}" stroke="#2fb96b" stroke-dasharray="3 4" opacity=".6"/>`;
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(tPre)}" y2="${y(tPre)}" stroke="#7b7fe6" stroke-dasharray="3 4" opacity=".5"/>`;
+  [6,9,12,15,18,21].forEach(hh=>{ const xx=pl+(hh*60-360)/(1020)*(W-pl-pr); g+=`<text x="${xx-8}" y="${H-5}">${hh}h</text>`; });
+  // line segments colored by end point
+  const pts=es.map(e=>({x:xc(e.ts),y:y(e.value),s:status(e),e}));
+  for(let i=1;i<pts.length;i++){ const a=pts[i-1], b=pts[i];
+    g+=`<path d="M${a.x},${a.y} C${(a.x+b.x)/2},${a.y} ${(a.x+b.x)/2},${b.y} ${b.x},${b.y}" fill="none" stroke="${b.s.c}" stroke-width="2.5" stroke-linecap="round"/>`; }
+  pts.forEach(p=>{ g+=`<circle cx="${p.x}" cy="${p.y}" r="5" fill="#fff" stroke="${p.s.c}" stroke-width="2.5"/>`; });
+  const lp=pts[pts.length-1];
+  const lx=Math.min(Math.max(lp.x-34,pl),W-pr-68), ly=Math.max(lp.y-36,2);
+  g+=`<rect x="${lx}" y="${ly}" width="68" height="24" rx="12" fill="#fff" stroke="#ececf4"/><text x="${lx+34}" y="${ly+16}" text-anchor="middle" style="font-size:11px;fill:#1d1d2b;font-weight:600">${fmt(lp.e.value)} ${unitLbl()}</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg>
+  <div class="sub" style="display:flex;gap:14px;margin-top:4px"><span><span style="color:#7b7fe6">┅</span> objectif à jeun ${fmt(tPre)}</span><span><span style="color:#2fb96b">┅</span> après repas ${fmt(tPost)}</span></div>`;
+}
+
+function summaryCard(){
+  const t=TYPES.find(t=>t.id===ui.type); const es=ofDay(ui.day,ui.type);
+  const head=`<div class="bg-head"><div class="bg-title">${t.label}</div><button class="plus" aria-label="Ajouter">+</button></div>`;
+  if(!es.length) return head+`<div class="empty">Rien de noté ce jour-là.</div>`;
+  let big='';
+  if(ui.type==='insu'){ const u=es.reduce((s,e)=>s+(+e.amount||0),0); big=`<div class="big"><span class="v">${u}</span><span class="u">unités<br>sur la journée</span></div>`; }
+  if(ui.type==='acti'){ const u=es.reduce((s,e)=>s+(+e.amount||0),0); big=`<div class="big"><span class="v">${u}</span><span class="u">minutes<br>d'activité</span></div>`; }
+  if(ui.type==='repas'){ big=`<div class="big"><span class="v">${es.length}</span><span class="u">repas<br>notés</span></div>`; }
+  return head+big+`<div style="margin-top:10px">${es.map(rowOther).join('')}</div>`;
+}
+
+function listCard(){
+  const es=ofDay(ui.day, ui.type).reverse();
+  const t=TYPES.find(t=>t.id===ui.type);
+  let h=`<div class="rep-head"><b>Relevés</b>${ui.type==='gly'?'<button class="link" data-go-carnet>Voir le carnet</button>':''}</div>`;
+  if(!es.length) return h+`<div class="empty">Rien de noté ce jour-là.</div>`;
+  if(ui.type!=='gly') return h+es.map(rowOther).join('');
+  h+=`<div class="cols"><span>${t.label}</span><span>Heure</span></div>`;
+  return h+es.map(e=>{ const s=status(e); return `<div class="row"><span class="bar" style="background:${s.c}"></span>
+    <div><div class="val">${fmt(e.value)}<small>${unitLbl()}</small></div><div class="mom">${mom(e.moment).label}${e.note?' · '+esc(e.note):''}</div></div>
+    <span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`; }).join('');
+}
+function rowOther(e){
+  const what = e.type==='insu' ? `${esc(e.amount)} U${e.note?' · '+esc(e.note):''}` : e.type==='acti' ? `${esc(e.amount)} min${e.note?' · '+esc(e.note):''}` : esc(e.note||'Repas');
+  return `<div class="row"><span class="bar" style="background:#c9cbf7"></span><div><div class="val" style="font-size:16px">${what}</div></div><span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`;
+}
+function delEntry(id){ if(!confirm('Supprimer cette mesure ?')) return; db.entries=db.entries.filter(e=>e.id!==id); save(); render(); toast('Supprimé'); }
+
+/* ---------- carnet ---------- */
+const CARNET_COLS=['jeun','pdj','dej','din'];
+function renderCarnet(){
+  const days=[]; const today=new Date();
+  for(let i=0;i<21;i++){ const d=new Date(today); d.setDate(today.getDate()-i); days.push(ymd(d)); }
+  const withData=days.filter(k=>ofDay(k,'gly').length);
+  if(!withData.length){ $('carnet').innerHTML='<div class="card empty">Le carnet se remplit au fur et à mesure de vos mesures.</div>'; return; }
+  let h=`<table class="tbl"><thead><tr><th>Jour</th>${CARNET_COLS.map(c=>`<th>${mom(c).short}</th>`).join('')}<th>Autre</th></tr></thead><tbody>`;
+  withData.forEach(k=>{
+    const es=ofDay(k,'gly'); const d=parseYmd(k);
+    const lbl=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'numeric'});
+    h+=`<tr><td>${lbl}</td>`;
+    CARNET_COLS.forEach(c=>{ const m=es.filter(e=>e.moment===c); h+='<td>'+(m.map(cell).join('<br>')||'<span style="color:#ccc">–</span>')+'</td>'; });
+    const o=es.filter(e=>!CARNET_COLS.includes(e.moment)); h+='<td>'+(o.map(cell).join('<br>')||'<span style="color:#ccc">–</span>')+'</td></tr>';
+  });
+  h+=`</tbody></table><p class="hint">Valeurs en ${unitLbl()}. Vert : dans l'objectif · orange : un peu haut · rouge : haut · bleu : bas.<br>Objectifs : à jeun ≤ ${fmt(S().tJeun)}, ${S().delay} après repas ≤ ${fmt(target('dej'))}.</p>`;
+  $('carnet').innerHTML=h;
+}
+function cell(e){ const s=status(e); return `<span class="cell" style="background:${s.bg};color:${s.c}" title="${hm(e.ts)}">${fmt(e.value)}</span>`; }
+$('printBtn').onclick=()=>window.print();
+$('csvBtn').onclick=()=>{
+  const rows=[['date','heure','type','moment','valeur','unite','quantite','note']];
+  db.entries.slice().sort((a,b)=>a.ts<b.ts?-1:1).forEach(e=>rows.push([e.ts.slice(0,10),hm(e.ts),TYPES.find(t=>t.id===e.type).label,e.type==='gly'?mom(e.moment).label:'',e.type==='gly'?fmt(e.value):'',e.type==='gly'?unitLbl():'',e.amount??'',e.note??'']));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+  download('glycemie-'+ymd(new Date())+'.csv','﻿'+csv,'text/csv');
+};
+function download(name,content,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+
+/* ---------- stats ---------- */
+$('range').querySelectorAll('button').forEach(b=>b.onclick=()=>{ ui.range=+b.dataset.d; $('range').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); renderStats(); });
+function renderStats(){
+  const since=Date.now()-ui.range*86400000;
+  const es=gly().filter(e=>new Date(e.ts)>=since);
+  if(!es.length){ $('stats').innerHTML='<div class="card empty">Pas encore de mesures sur cette période.</div>'; return; }
+  const ok=es.filter(e=>status(e).k==='ok').length, hi=es.filter(e=>['warn','high'].includes(status(e).k)).length, lo=es.filter(e=>status(e).k==='low').length;
+  const pct=Math.round(ok/es.length*100);
+  let h=`<div class="kpis"><div class="card kpi"><div class="k" style="color:${pct>=80?'var(--ok)':pct>=60?'var(--warn)':'var(--high)'}">${pct} %</div><div class="l">dans les objectifs</div></div>
+    <div class="card kpi"><div class="k">${es.length}</div><div class="l">mesures</div></div>
+    <div class="card kpi"><div class="k" style="color:var(--high)">${hi}</div><div class="l">au-dessus</div></div>
+    <div class="card kpi"><div class="k" style="color:var(--low)">${lo}</div><div class="l">en dessous de ${fmt(S().tLow)}</div></div></div>`;
+  h+=`<div class="card"><div class="bg-title" style="margin-bottom:4px">Par moment de la journée</div>`;
+  MOMENTS.forEach(m=>{ const ms=es.filter(e=>e.moment===m.id); if(!ms.length) return;
+    const p=Math.round(ms.filter(e=>status(e).k==='ok').length/ms.length*100);
+    const avg=ms.reduce((s,e)=>s+e.value,0)/ms.length;
+    h+=`<div class="mbar"><div class="t"><span>${m.label}</span><span class="sub">moy. ${fmt(avg)} · <b style="color:var(--ink)">${p} %</b></span></div><div class="track"><div class="fill" style="width:${p}%;background:${p>=80?'var(--ok)':p>=60?'var(--warn)':'var(--high)'}"></div></div></div>`; });
+  h+='</div>';
+  const highs=es.filter(e=>status(e).k!=='ok' && status(e).k!=='low');
+  if(highs.length){ const byM={}; highs.forEach(e=>byM[e.moment]=(byM[e.moment]||0)+1); const top=Object.entries(byM).sort((a,b)=>b[1]-a[1])[0];
+    h+=`<div class="note">Les dépassements arrivent surtout <b>${mom(top[0]).label.toLowerCase()}</b> (${top[1]} fois). C'est un point à signaler à la prochaine consultation.</div>`; }
+  $('stats').innerHTML=h;
+}
+
+/* ---------- profil ---------- */
+function renderProfil(){
+  const s=S();
+  $('profilForm').innerHTML=`
+    <label class="f">Prénom</label><input class="inp" id="pName" value="${esc(s.name)}" placeholder="Votre prénom">
+    <label class="f">Date prévue d'accouchement (terme)</label><input class="inp" id="pTerme" type="date" value="${s.terme}">
+    <label class="f">Unité</label>
+    <div class="chips" id="pUnit"><button class="chip ${s.unit==='gl'?'on':''}" data-v="gl">g/L</button><button class="chip ${s.unit==='mg'?'on':''}" data-v="mg">mg/dL</button></div>
+    <label class="f">Mesure après les repas</label>
+    <div class="chips" id="pDelay"><button class="chip ${s.delay==='1h'?'on':''}" data-v="1h">1 h après</button><button class="chip ${s.delay==='2h'?'on':''}" data-v="2h">2 h après</button></div>
+    <label class="f">Objectifs (${unitLbl()})</label>
+    <div class="grid2">
+      <div><div class="hint">À jeun / avant repas ≤</div><input class="inp" id="pJeun" inputmode="decimal" value="${fmt(s.tJeun)}"></div>
+      <div><div class="hint">${s.delay} après repas ≤</div><input class="inp" id="pPost" inputmode="decimal" value="${fmt(s.delay==='1h'?s.tPost1:s.tPost2)}"></div>
+      <div><div class="hint">Alerte glycémie basse &lt;</div><input class="inp" id="pLow" inputmode="decimal" value="${fmt(s.tLow)}"></div>
+    </div>
+    <p class="hint">Valeurs par défaut : recommandations françaises pour le diabète gestationnel (à jeun ≤ 0,95 g/L, 2 h après repas ≤ 1,20 g/L). Votre médecin peut fixer d'autres objectifs.</p>
+    <button class="btn primary" id="pSave" style="width:100%;margin-top:10px">Enregistrer</button>`;
+  const chips=(id)=>$(id).querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ $(id).querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); });
+  chips('pUnit'); chips('pDelay');
+  $('pSave').onclick=()=>{
+    const jeun=toMg($('pJeun').value), post=toMg($('pPost').value), low=toMg($('pLow').value); // parsed in current unit
+    s.name=$('pName').value.trim(); s.terme=$('pTerme').value;
+    if(!isNaN(jeun)) s.tJeun=jeun; if(!isNaN(low)) s.tLow=low;
+    if(!isNaN(post)){ if(s.delay==='1h') s.tPost1=post; else s.tPost2=post; }
+    s.unit=$('pUnit').querySelector('.on').dataset.v; s.delay=$('pDelay').querySelector('.on').dataset.v;
+    save(); renderProfil(); toast('Enregistré');
+  };
+}
+$('backupBtn').onclick=()=>download('douce-glycemie-sauvegarde-'+ymd(new Date())+'.json', JSON.stringify(db,null,1),'application/json');
+$('restoreInp').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.entries)) throw 0;
+    if(!confirm('Remplacer les données actuelles par cette sauvegarde ?')) return;
+    db={settings:{...DEFAULTS,...d.settings}, entries:d.entries, onboarded:true}; save(); toast('Sauvegarde restaurée'); go('home');
+  }catch(_){ toast('Fichier de sauvegarde invalide'); }
+  e.target.value='';
+};
+$('resetBtn').onclick=()=>{ if(confirm('Effacer toutes les mesures et réglages ? Cette action est définitive.')){ db={settings:{...DEFAULTS},entries:[],onboarded:false}; save(); ui.ob=0; go('onboard'); } };
+
+/* ---------- add sheet ---------- */
+function openAdd(type){
+  type=type||ui.type||'gly';
+  const now=new Date(); const isToday=ui.day===ymd(now);
+  const dateVal=ui.day, timeVal=isToday? hm(now.toISOString()) : '12:00';
+  const h=now.getHours();
+  const guess = !isToday ? 'jeun' : h<10 ? 'jeun' : h<12 ? 'pdj' : h<17 ? 'dej' : 'din';
+  let state={type, moment:guess};
+  const draw=()=>{
+    const t=state.type;
+    $('sheet').innerHTML=`<div class="grab"></div><h2>Ajouter</h2>
+      <div class="chips" id="aType" style="margin-top:10px">${TYPES.map(x=>`<button class="chip ${x.id===t?'on':''}" data-v="${x.id}">${x.label}</button>`).join('')}</div>
+      ${t==='gly'?`
+        <div class="valwrap"><input class="valinp" id="aVal" inputmode="decimal" placeholder="${S().unit==='gl'?'0,92':'92'}" autocomplete="off"><div class="sub">${unitLbl()}</div><div class="preview" id="aPrev"></div></div>
+        <label class="f">Moment</label><div class="chips" id="aMom">${MOMENTS.map(m=>`<button class="chip ${m.id===state.moment?'on':''}" data-v="${m.id}">${m.label}</button>`).join('')}</div>`
+      : t==='repas' ? `<label class="f">Qu'avez-vous mangé ?</label>`
+      : `<label class="f">${t==='insu'?'Unités d\'insuline':'Durée (minutes)'}</label><input class="inp" id="aAmt" inputmode="decimal" placeholder="${t==='insu'?'6':'20'}">`}
+      <div class="grid2" style="margin-top:6px"><div><label class="f">Jour</label><input class="inp" type="date" id="aDate" value="${dateVal}" max="${ymd(now)}"></div><div><label class="f">Heure</label><input class="inp" type="time" id="aTime" value="${timeVal}"></div></div>
+      <label class="f">${t==='repas'?'Description':'Note (facultatif)'}</label><input class="inp" id="aNote" placeholder="${t==='gly'?'ex : repas au restaurant':t==='repas'?'ex : pâtes, salade, yaourt':t==='insu'?'ex : rapide, avant dîner':'ex : marche'}">
+      <div class="actions"><button class="btn ghost" id="aCancel">Annuler</button><button class="btn primary" id="aOk">Enregistrer</button></div>`;
+    $('aType').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{state.type=c.dataset.v; draw();});
+    if(t==='gly'){
+      $('aMom').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ state.moment=c.dataset.v; $('aMom').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); prev(); });
+      const prev=()=>{ const v=toMg($('aVal').value); const p=$('aPrev'); if(isNaN(v)||v<=0){p.textContent='';return;} const s=status({value:v,moment:state.moment}); p.textContent=s.t; p.style.color=s.c; };
+      $('aVal').oninput=prev;
+      setTimeout(()=>$('aVal').focus(),250);
+    }
+    $('aCancel').onclick=closeSheet;
+    $('aOk').onclick=()=>{
+      const d=$('aDate').value||dateVal, tm=$('aTime').value||'12:00';
+      const local=d+'T'+tm;
+      const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:t, ts:local, note:$('aNote').value.trim()};
+      if(t==='gly'){ const v=toMg($('aVal').value);
+        if(isNaN(v)||v<20||v>600){ toast(S().unit==='gl'?'Valeur entre 0,20 et 6,00 g/L':'Valeur entre 20 et 600 mg/dL'); return; }
+        e.value=v; e.moment=state.moment; }
+      else if(t!=='repas'){ const a=parseFloat(String($('aAmt').value).replace(',','.')); if(isNaN(a)||a<=0){ toast('Indiquez une quantité'); return; } e.amount=a; }
+      else if(!e.note){ toast('Décrivez le repas'); return; }
+      db.entries.push(e); save(); ui.day=d; ui.type=t; closeSheet(); if(ui.screen!=='home') go('home'); else render();
+      if(t==='gly'){ const s=status(e); toast(s.k==='ok'?'Enregistré · dans l\'objectif ✓':s.k==='low'?'Enregistré · glycémie basse':'Enregistré · '+s.t.toLowerCase()); } else toast('Enregistré');
+    };
+  };
+  draw();
+  document.body.classList.add('open');
+}
+function closeSheet(){ document.body.classList.remove('open'); }
+$('sheetBg').onclick=closeSheet;
+$('addBtn').onclick=()=>openAdd();
+
+/* ---------- onboarding ---------- */
+function renderOnboard(){
+  const steps=[
+    ()=>`<div class="ob"><div class="bell">🤍</div><h1>Votre carnet de glycémie, tout en douceur</h1>
+      <p>Notez vos mesures en quelques secondes, voyez d'un coup d'œil si elles sont dans les objectifs et montrez un carnet propre à votre consultation.</p>
+      <div class="stack">
+        <div class="notif"><div class="e">☀️</div><div><b>À jeun · 0,88 g/L</b><span>Dans l'objectif</span></div></div>
+        <div class="notif"><div class="e">🍽️</div><div><b>2 h après déjeuner · 1,14 g/L</b><span>Dans l'objectif</span></div></div>
+        <div class="notif"><div class="e">🌙</div><div><b>2 h après dîner · 1,31 g/L</b><span>Un peu haut, à signaler</span></div></div>
+      </div><div class="grow"></div></div>`,
+    ()=>`<div class="ob"><div class="bell">🤰</div><h1>Faisons connaissance</h1><p>Pour vous saluer et calculer votre semaine de grossesse.</p>
+      <label class="f">Prénom</label><input class="inp" id="oName" value="${esc(S().name)}" placeholder="Votre prénom">
+      <label class="f">Date prévue d'accouchement</label><input class="inp" type="date" id="oTerme" value="${S().terme}">
+      <p class="hint">Facultatif, modifiable plus tard dans le profil.</p><div class="grow"></div></div>`,
+    ()=>`<div class="ob"><div class="bell">🎯</div><h1>Vos objectifs</h1><p>Par défaut, les objectifs français du diabète gestationnel. Si votre médecin vous a donné d'autres valeurs, vous pourrez les changer dans le profil.</p>
+      <div class="stack">
+        <div class="notif"><div class="e">☀️</div><div><b>À jeun : 0,95 g/L maximum</b><span>Avant le petit-déjeuner</span></div></div>
+        <div class="notif"><div class="e">🍽️</div><div><b>2 h après repas : 1,20 g/L maximum</b><span>Après petit-déj, déjeuner et dîner</span></div></div>
+      </div>
+      <label class="f">Vous mesurez après les repas…</label>
+      <div class="chips" id="oDelay"><button class="chip ${S().delay==='2h'?'on':''}" data-v="2h">2 h après</button><button class="chip ${S().delay==='1h'?'on':''}" data-v="1h">1 h après (objectif 1,40)</button></div>
+      <div class="note">Cette application aide à tenir votre carnet. Elle ne remplace pas l'avis de votre équipe médicale. Vos données restent sur ce téléphone.</div><div class="grow"></div></div>`
+  ];
+  const i=ui.ob;
+  $('s-onboard').innerHTML=steps[i]()+`<div class="dots">${steps.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+    <button class="btn primary" id="obNext" style="width:100%">${i<steps.length-1?'Continuer':'Commencer'}</button>
+    ${i>0?'<button class="btn ghost" id="obBack" style="width:100%;margin-top:6px">Retour</button>':''}`;
+  if($('oDelay')) $('oDelay').querySelectorAll('.chip').forEach(c=>c.onclick=()=>$('oDelay').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)));
+  $('obNext').onclick=()=>{
+    if(i===1){ S().name=$('oName').value.trim(); S().terme=$('oTerme').value; }
+    if(i===2){ S().delay=$('oDelay').querySelector('.on').dataset.v; db.onboarded=true; save(); go('home'); return; }
+    save(); ui.ob++; renderOnboard();
+  };
+  if($('obBack')) $('obBack').onclick=()=>{ ui.ob--; renderOnboard(); };
+}
+
+/* ---------- start ---------- */
+go(db.onboarded || db.entries.length ? 'home' : 'onboard');
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
