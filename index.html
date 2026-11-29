@@ -155,6 +155,25 @@ label.f{display:block;margin:14px 0 6px;font-size:14px;color:#55556a;font-weight
 .valwrap{background:#f6f6fc;border-radius:20px;padding:8px;text-align:center;margin-top:10px}
 .preview{font-size:14px;font-weight:600;min-height:20px;margin-top:2px}
 
+/* meal timer */
+.timer{display:flex;align-items:center;gap:14px;background:#fff;border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;box-shadow:0 6px 24px #6a6ad014}
+.timer.due{background:linear-gradient(90deg,var(--violet),var(--violet-2));color:#fff}
+.timer .ring{flex:0 0 58px;height:58px;position:relative;display:grid;place-items:center}
+.timer .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.timer .ring b{font-size:13px;font-weight:700;position:relative}
+.timer .tx{flex:1;min-width:0}
+.timer .tx b{display:block;font-size:16px;font-weight:600}
+.timer .tx span{font-size:13px;color:var(--muted)}
+.timer.due .tx span{color:#ffffffd0}
+.timer .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.timer .acts button{font-size:13px;font-weight:600;padding:7px 12px;border-radius:99px;background:#f3f3fa}
+.timer.due .acts button{background:#fff;color:var(--violet)}
+.timer .acts button.lite{background:transparent;color:var(--muted);padding:7px 4px}
+.timer.due .acts button.lite{color:#ffffffd0;background:transparent}
+.start-meal{width:100%;display:flex;align-items:center;gap:12px;background:#ffffffb0;border:1.5px dashed #cfd0f5;border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;text-align:left}
+.start-meal .e{font-size:22px}
+.start-meal b{display:block;font-size:15px;font-weight:600}
+.start-meal span{font-size:13px;color:var(--muted)}
 /* nav */
 nav.tab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 36px);max-width:444px;background:#fff;border-radius:99px;display:flex;justify-content:space-around;align-items:center;padding:8px;box-shadow:0 10px 30px #5b5bb026;z-index:30}
 nav.tab button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#9a9ab0}
@@ -216,6 +235,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
     </span>
     <div class="advice" id="advice"></div>
 
+    <div id="timerSlot"></div>
     <div class="pills" id="pills"></div>
 
     <div class="seg" id="seg">
@@ -300,7 +320,7 @@ let db = load();
 let ui = {screen:'home', day: ymd(new Date()), type:'gly', mode:'jour', range:7, ob:0};
 
 function load(){
-  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.entries) return {settings:{...DEFAULTS,...d.settings}, entries:d.entries, onboarded:!!d.onboarded}; }catch(e){}
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.entries) return {settings:{...DEFAULTS,...d.settings}, entries:d.entries, onboarded:!!d.onboarded, timer:d.timer||null}; }catch(e){}
   return {settings:{...DEFAULTS}, entries:[], onboarded:false};
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast("Impossible d'enregistrer sur cet appareil"); } }
@@ -381,6 +401,7 @@ function renderHome(){
   $('week').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{ui.day=b.dataset.day; renderHome();});
 
   $('advice').textContent = advice();
+  renderTimer();
 
   $('pills').innerHTML = TYPES.map(t=>`<button class="pill ${t.id===ui.type?'on':''}" data-type="${t.id}"><span class="ic">${t.icon}</span><span class="lbl">${t.label}</span></button>`).join('');
   $('pills').querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{ui.type=b.dataset.type; renderHome();});
@@ -574,13 +595,13 @@ $('restoreInp').onchange=async e=>{
 $('resetBtn').onclick=()=>{ if(confirm('Effacer toutes les mesures et réglages ? Cette action est définitive.')){ db={settings:{...DEFAULTS},entries:[],onboarded:false}; save(); ui.ob=0; go('onboard'); } };
 
 /* ---------- add sheet ---------- */
-function openAdd(type){
+function openAdd(type, presetMoment){
   type=type||ui.type||'gly';
   const now=new Date(); const isToday=ui.day===ymd(now);
   const dateVal=ui.day, timeVal=isToday? hm(now.toISOString()) : '12:00';
   const h=now.getHours();
   const guess = !isToday ? 'jeun' : h<10 ? 'jeun' : h<12 ? 'pdj' : h<17 ? 'dej' : 'din';
-  let state={type, moment:guess};
+  let state={type, moment:presetMoment||guess};
   const draw=()=>{
     const t=state.type;
     $('sheet').innerHTML=`<div class="grab"></div><h2>Ajouter</h2>
@@ -610,7 +631,10 @@ function openAdd(type){
         e.value=v; e.moment=state.moment; }
       else if(t!=='repas'){ const a=parseFloat(String($('aAmt').value).replace(',','.')); if(isNaN(a)||a<=0){ toast('Indiquez une quantité'); return; } e.amount=a; }
       else if(!e.note){ toast('Décrivez le repas'); return; }
-      db.entries.push(e); save(); ui.day=d; ui.type=t; closeSheet(); if(ui.screen!=='home') go('home'); else render();
+      db.entries.push(e);
+      if(t==='repas' && d===ymd(new Date())) startTimer(mealFromHour(+tm.slice(0,2)), new Date(local));
+      if(t==='gly' && db.timer && mom(e.moment).kind==='post') db.timer=null;
+      save(); ui.day=d; ui.type=t; closeSheet(); if(ui.screen!=='home') go('home'); else render();
       if(t==='gly'){ const s=status(e); toast(s.k==='ok'?'Enregistré · dans l\'objectif ✓':s.k==='low'?'Enregistré · glycémie basse':'Enregistré · '+s.t.toLowerCase()); } else toast('Enregistré');
     };
   };
@@ -657,8 +681,73 @@ function renderOnboard(){
   if($('obBack')) $('obBack').onclick=()=>{ ui.ob--; renderOnboard(); };
 }
 
+/* ---------- meal timer (measure 1 h / 2 h after the meal) ---------- */
+const MEALS={pdj:'petit-déjeuner',dej:'déjeuner',din:'dîner'};
+function mealFromHour(h){ return h<11 ? 'pdj' : h<16 ? 'dej' : 'din'; }
+function dl(){ return S().delay==='1h' ? '1 h' : '2 h'; }
+function delayMin(){ return S().delay==='1h' ? 60 : 120; }
+function startTimer(meal, at){
+  const start = at || new Date();
+  db.timer={meal, start:start.toISOString(), due:new Date(start.getTime()+delayMin()*60000).toISOString(), notified:false};
+  save(); armNotification();
+  toast('Mesure à faire à '+hm(db.timer.due));
+  if('Notification' in window && Notification.permission==='default') Notification.requestPermission().then(armNotification);
+}
+function renderTimer(){
+  const slot=$('timerSlot'); if(!slot) return;
+  if(ui.day!==ymd(new Date())){ slot.innerHTML=''; return; }
+  const t=db.timer;
+  if(!t){
+    const m=mealFromHour(new Date().getHours());
+    slot.innerHTML=`<button class="start-meal" id="tStart"><span class="e">🍽️</span><span><b>Je viens de finir mon ${MEALS[m]}</b><span>Je vous rappelle de mesurer ${dl()} après</span></span></button>`;
+    $('tStart').onclick=()=>startTimer(m);
+    return;
+  }
+  const now=Date.now(), st=new Date(t.start).getTime(), du=new Date(t.due).getTime();
+  const left=du-now, due=left<=0, p=Math.min(1,(now-st)/(du-st));
+  const late = -left > 30*60000;
+  const mins=Math.max(0,Math.ceil(left/60000));
+  const lbl = due ? '✓' : mins>=60 ? Math.floor(mins/60)+'h'+String(mins%60).padStart(2,'0') : mins+' min';
+  const C=2*Math.PI*25;
+  slot.innerHTML=`<div class="timer ${due?'due':''}">
+    <div class="ring"><svg width="58" height="58"><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#ffffff55':'#eeeefa'}" stroke-width="5"/><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#fff':'var(--violet)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${lbl}</b></div>
+    <div class="tx"><b>${due ? (late?'Mesure en retard':'C’est l’heure de mesurer') : 'Mesure à '+hm(t.due)}</b>
+      <span>${dl()} après le ${MEALS[t.meal]} (fini à ${hm(t.start)})${late?' · notez quand même la valeur':''}</span>
+      <div class="acts">${due?'<button id="tMeasure">Saisir ma glycémie</button>':'<button id="tCal">Rappel dans l’agenda</button>'}<button class="lite" id="tCancel">Annuler</button></div>
+    </div></div>`;
+  if($('tMeasure')) $('tMeasure').onclick=()=>openAdd('gly', t.meal);
+  if($('tCal')) $('tCal').onclick=()=>calendarReminder(t);
+  $('tCancel').onclick=()=>{ db.timer=null; save(); renderTimer(); };
+}
+function calendarReminder(t){
+  const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const due=new Date(t.due), end=new Date(due.getTime()+10*60000);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Douce Glycemie//FR','BEGIN:VEVENT','UID:'+Date.now()+'@douce-glycemie','DTSTAMP:'+z(new Date()),'DTSTART:'+z(due),'DTEND:'+z(end),
+    'SUMMARY:Glycémie '+S().delay+' après le '+MEALS[t.meal],'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Mesurer la glycémie','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  download('rappel-glycemie.ics', ics, 'text/calendar');
+}
+let notifTimer=null;
+function armNotification(){
+  clearTimeout(notifTimer);
+  const t=db.timer; if(!t || t.notified) return;
+  const wait=new Date(t.due).getTime()-Date.now();
+  const fire=()=>{
+    if(!db.timer || db.timer.notified) return;
+    db.timer.notified=true; save(); renderTimer();
+    const body='Mesurez votre glycémie '+dl()+' après le '+MEALS[db.timer.meal]+'.';
+    if('vibrate' in navigator) navigator.vibrate([200,100,200]);
+    if('Notification' in window && Notification.permission==='granted'){
+      navigator.serviceWorker?.getRegistration().then(r=> r ? r.showNotification('Douce Glycémie',{body,icon:'icon-180.png',tag:'gly-timer'}) : new Notification('Douce Glycémie',{body}));
+    } else toast(body);
+  };
+  if(wait<=0) fire(); else notifTimer=setTimeout(fire, Math.min(wait, 2147483000));
+}
+setInterval(()=>{ if(ui.screen==='home') renderTimer(); }, 30000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ armNotification(); if(ui.screen==='home') renderTimer(); } });
+
 /* ---------- start ---------- */
 go(db.onboarded || db.entries.length ? 'home' : 'onboard');
+armNotification();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
