@@ -235,6 +235,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
     </span>
     <div class="advice" id="advice"></div>
 
+    <div id="backupSlot"></div>
     <div id="timerSlot"></div>
     <div class="pills" id="pills"></div>
 
@@ -278,7 +279,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
       <label class="btn" style="cursor:pointer">Restaurer<input type="file" accept="application/json" id="restoreInp" hidden></label>
     </div>
     <button class="btn ghost" id="resetBtn" style="width:100%">Tout effacer</button>
-    <div class="note">Vos données restent uniquement sur ce téléphone. Rien n'est envoyé sur internet. Pensez à faire une sauvegarde de temps en temps.<br><br>Cette application aide à tenir le carnet. Elle ne remplace pas l'avis de votre médecin, diabétologue ou sage-femme.</div>
+    <div class="note">Vos données restent uniquement sur ce téléphone. Rien n'est envoyé sur internet. Pensez à faire une sauvegarde de temps en temps : le bouton Sauvegarder permet de l'enregistrer dans Fichiers/iCloud ou de vous l'envoyer par mail.<br><br>Cette application aide à tenir le carnet. Elle ne remplace pas l'avis de votre médecin, diabétologue ou sage-femme.</div>
   </section>
 </div>
 
@@ -320,7 +321,7 @@ let db = load();
 let ui = {screen:'home', day: ymd(new Date()), type:'gly', mode:'jour', range:7, ob:0};
 
 function load(){
-  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.entries) return {settings:{...DEFAULTS,...d.settings}, entries:d.entries, onboarded:!!d.onboarded, timer:d.timer||null}; }catch(e){}
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.entries) return {settings:{...DEFAULTS,...d.settings}, entries:d.entries, onboarded:!!d.onboarded, timer:d.timer||null, lastBackup:d.lastBackup||null, backupSnooze:d.backupSnooze||null}; }catch(e){}
   return {settings:{...DEFAULTS}, entries:[], onboarded:false};
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ toast("Impossible d'enregistrer sur cet appareil"); } }
@@ -402,6 +403,7 @@ function renderHome(){
 
   $('advice').textContent = advice();
   renderTimer();
+  renderBackupReminder();
 
   $('pills').innerHTML = TYPES.map(t=>`<button class="pill ${t.id===ui.type?'on':''}" data-type="${t.id}"><span class="ic">${t.icon}</span><span class="lbl">${t.label}</span></button>`).join('');
   $('pills').querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{ui.type=b.dataset.type; renderHome();});
@@ -583,7 +585,34 @@ function renderProfil(){
     save(); renderProfil(); toast('Enregistré');
   };
 }
-$('backupBtn').onclick=()=>download('douce-glycemie-sauvegarde-'+ymd(new Date())+'.json', JSON.stringify(db,null,1),'application/json');
+$('backupBtn').onclick=()=>doBackup();
+async function doBackup(){
+  const name='douce-glycemie-sauvegarde-'+ymd(new Date())+'.json';
+  const data=JSON.stringify({...db, lastBackup:new Date().toISOString()},null,1);
+  // On iPhone the share sheet lets the user save to Files/iCloud or send by mail.
+  try{
+    const file=new File([data],name,{type:'application/json'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:'Sauvegarde Douce Glycémie'});
+    } else download(name,data,'application/json');
+    db.lastBackup=new Date().toISOString(); db.backupSnooze=null; save();
+    toast('Sauvegarde faite ✓'); render();
+  }catch(e){ if(e && e.name==='AbortError') return; download(name,data,'application/json'); db.lastBackup=new Date().toISOString(); save(); render(); }
+}
+function renderBackupReminder(){
+  const slot=$('backupSlot'); if(!slot) return;
+  const DAY=86400000, now=Date.now();
+  const first=db.entries.reduce((m,e)=>Math.min(m,new Date(e.ts).getTime()),Infinity);
+  const ref=db.lastBackup ? new Date(db.lastBackup).getTime() : first;
+  const snoozed=db.backupSnooze && new Date(db.backupSnooze).getTime()>now;
+  if(!db.entries.length || snoozed || now-ref < 7*DAY){ slot.innerHTML=''; return; }
+  const days=Math.floor((now-ref)/DAY);
+  slot.innerHTML=`<div class="timer" style="margin-bottom:12px"><div class="ring" style="flex-basis:44px;height:44px;font-size:24px">💾</div>
+    <div class="tx"><b>Pensez à sauvegarder</b><span>${db.lastBackup?'Dernière sauvegarde il y a '+days+' jours':'Aucune sauvegarde pour l’instant'}. Vos mesures ne sont que sur ce téléphone.</span>
+    <div class="acts"><button id="bNow">Sauvegarder</button><button class="lite" id="bLater">Plus tard</button></div></div></div>`;
+  $('bNow').onclick=()=>doBackup();
+  $('bLater').onclick=()=>{ db.backupSnooze=new Date(now+3*DAY).toISOString(); save(); renderBackupReminder(); };
+}
 $('restoreInp').onchange=async e=>{
   const f=e.target.files[0]; if(!f) return;
   try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.entries)) throw 0;
@@ -748,6 +777,8 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ armNoti
 /* ---------- start ---------- */
 go(db.onboarded || db.entries.length ? 'home' : 'onboard');
 armNotification();
+// Ask the browser to never evict our data (silently ignored where unsupported).
+if(navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p=>{ if(!p) navigator.storage.persist(); }).catch(()=>{});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
