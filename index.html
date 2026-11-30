@@ -103,6 +103,32 @@ button{cursor:pointer;border:0;background:none}
 .row .del{width:40px;height:40px;border-radius:50%;color:#77778d;display:grid;place-items:center}
 .row[data-edit]{cursor:pointer}
 .row[data-edit]:active{background:#f7f7fc}
+.row > div{min-width:0}
+/* meal photos */
+.rc{display:flex;align-items:center;gap:10px;min-width:0}
+.ph{flex:0 0 44px;width:44px;height:44px;border-radius:12px;overflow:hidden;background:#f0f0f6;padding:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.photo-box .ph{flex-basis:64px;width:64px;height:64px}
+.pbtn{display:inline-flex;align-items:center;gap:6px;padding:11px 14px;border-radius:99px;background:#f3f3fa;font-size:14px;font-weight:600;cursor:pointer}
+.viewer{position:fixed;inset:0;background:#14141ff2;z-index:70;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+.viewer.show{display:flex}
+.viewer img{max-width:100%;max-height:100%;border-radius:14px;object-fit:contain}
+.viewer button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:44px;height:44px;border-radius:50%;background:#fff;font-size:18px;color:var(--ink)}
+/* guide */
+.advice-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--violet);font-size:15px;font-weight:600;padding:8px 10px 8px 0}
+.guide .card{margin-bottom:12px}
+.guide h2{font-size:17px;font-weight:600;margin:0 0 6px}
+.guide p{margin:0 0 8px;font-size:15px;line-height:1.5;color:#3d3d52}
+.guide p:last-child,.guide ul:last-child{margin-bottom:0}
+.guide ul{margin:0 0 8px;padding-left:20px;font-size:15px;line-height:1.5;color:#3d3d52}
+.guide li{margin-bottom:4px}
+.guide .meal{background:#f6f6fc;border-radius:14px;padding:10px 12px;margin-top:8px}
+.guide .meal b{display:block;font-size:14px;margin-bottom:2px}
+.guide .meal span{font-size:14.5px;line-height:1.45;color:#3d3d52}
+.guide .src a{color:var(--violet);word-break:break-word}
+.guide .src li{font-size:13.5px}
 .tag{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600}
 
 /* carnet */
@@ -114,12 +140,17 @@ p.lead{color:var(--muted);margin:0 0 16px;font-size:15px}
 .tbl td{background:#fff;text-align:center;padding:9px 2px;font-weight:600}
 .tbl td:first-child{text-align:left;padding-left:12px;border-radius:12px 0 0 12px;font-weight:500;color:#55556a}
 .tbl td:last-child{border-radius:0 12px 12px 0}
+/* second line of a day: insulin, weight, blood pressure (plain record, no colour) */
+.tbl tr.xtra td{border-radius:12px;text-align:left;padding:6px 12px;font-weight:500;font-size:12px;line-height:1.4;color:#55556a;background:#ffffffb0}
 .cell{display:inline-block;min-width:38px;padding:3px 4px;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cell.out{font-weight:800}
 button.cell{font-weight:inherit;line-height:inherit;margin:1px 0}
 .banner{background:#fff4e5;border:1px solid #f3d3a6;border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:14px;color:#6b4a14}
 .print-head,.print-foot{display:none}
 .actions{display:flex;gap:10px;margin:14px 0}
+.actions.wrap{flex-wrap:wrap}
+.actions.wrap .btn.primary{flex-basis:100%}
+.btn:disabled{opacity:.6}
 .btn{flex:1;padding:14px;border-radius:16px;background:#fff;font-weight:600;box-shadow:0 4px 14px #7b7fe614;text-align:center}
 .btn.primary{background:linear-gradient(90deg,var(--violet),var(--violet-2));color:#fff}
 .btn.ghost{background:transparent;box-shadow:none;color:var(--muted);font-weight:500}
@@ -214,7 +245,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
 
 @media print{
   body{background:#fff}
-  nav.tab,.actions,.no-print,.top,#sheetWrap,.toast{display:none!important}
+  nav.tab,.actions,.no-print,.top,#sheetWrap,.toast,.viewer{display:none!important}
   .screen{display:none!important}
   #s-carnet{display:block!important}
   .tbl td{border:1px solid #ddd}
@@ -246,10 +277,13 @@ nav.tab button.add{background:var(--ink);color:#fff}
 
     <div class="week" id="week"></div>
 
-    <span class="badge">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
-      Conseil du jour
-    </span>
+    <div class="advice-head">
+      <span class="badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>
+        Conseil du jour
+      </span>
+      <button class="link" data-go="guide">Idées repas ›</button>
+    </div>
     <div class="advice" id="advice"></div>
 
     <div id="installSlot"></div>
@@ -269,8 +303,9 @@ nav.tab button.add{background:var(--ink);color:#fff}
   <section class="screen" id="s-carnet">
     <h1 class="page">Mon carnet</h1>
     <p class="lead">Le tableau à montrer à votre diabétologue ou sage-femme.</p>
-    <div class="actions no-print">
-      <button class="btn primary" id="printBtn">Imprimer / PDF</button>
+    <div class="actions wrap no-print">
+      <button class="btn primary" id="pdfBtn">Envoyer le PDF</button>
+      <button class="btn" id="printBtn">Imprimer</button>
       <button class="btn" id="csvBtn">Exporter CSV</button>
     </div>
     <div class="range no-print" id="cRange"><button data-d="21" class="on">3 semaines</button><button data-d="0">Tout</button></div>
@@ -296,12 +331,70 @@ nav.tab button.add{background:var(--ink);color:#fff}
     <h1 class="page">Profil & objectifs</h1>
     <p class="lead">Ajustez les objectifs selon les consignes de votre médecin.</p>
     <div class="card" id="profilForm"></div>
+    <button class="btn" data-go="guide" style="width:100%;margin-top:14px">🥗 Guide repas</button>
     <div class="actions">
       <button class="btn" id="backupBtn">Sauvegarder</button>
       <label class="btn" style="cursor:pointer">Restaurer<input type="file" accept="application/json" id="restoreInp" hidden></label>
     </div>
     <button class="btn ghost" id="resetBtn" style="width:100%">Tout effacer</button>
     <div class="note">Vos données restent uniquement sur ce téléphone, dans l'app installée sur l'écran d'accueil (Safari garde des données séparées). Supprimer l'icône efface les mesures. Rien n'est envoyé sur internet. Pensez à faire une sauvegarde de temps en temps : le bouton Sauvegarder permet de l'enregistrer dans Fichiers/iCloud ou de vous l'envoyer par mail.<br><br><span data-legal></span></div>
+  </section>
+
+  <!-- GUIDE REPAS (static, general information with public French sources) -->
+  <section class="screen guide" id="s-guide">
+    <button class="back" id="guideBack" aria-label="Retour">‹ Retour</button>
+    <h1 class="page">Guide repas</h1>
+    <p class="lead">Des repères simples pour composer vos repas.</p>
+    <div class="banner"><b>Informations générales.</b> Votre diététicienne ou votre équipe adapte ces conseils à votre situation.</div>
+
+    <div class="card"><h2>Le principe</h2>
+      <p>Avec un diabète gestationnel, on ne supprime pas les glucides (pain, féculents, fruits) : on les répartit sur la journée. Une alimentation équilibrée est la première étape de la prise en charge, avec une activité physique adaptée à la grossesse.</p>
+      <p>Les quantités qui vous conviennent sont fixées avec votre équipe soignante, selon vos besoins.</p></div>
+
+    <div class="card"><h2>3 repas et des collations</h2>
+      <p>L'Assurance Maladie conseille de répartir l'alimentation en 3 repas et 2 collations. Manger à heures régulières, sans sauter de repas et sans grignoter entre deux, aide à éviter les grandes montées de glycémie après les repas.</p>
+      <p>Le nombre de collations et leur horaire se décident avec votre équipe.</p></div>
+
+    <div class="card"><h2>Des féculents à chaque repas</h2>
+      <p>Pain, pâtes, riz, semoule, pommes de terre, légumes secs : les féculents ont leur place à chaque repas, en quantité adaptée. S'en priver expose à la fringale et aux envies de grignotage.</p>
+      <p>Les légumes secs (lentilles, pois chiches, haricots secs) et les céréales complètes (pain complet, pâtes complètes, riz complet) apportent plus de fibres : la glycémie monte moins vite après le repas.</p></div>
+
+    <div class="card"><h2>Des légumes et des protéines dans l'assiette</h2>
+      <p>Les légumes, crus (bien lavés) ou cuits, peuvent accompagner chaque repas. Leurs fibres ralentissent la digestion des glucides du repas.</p>
+      <p>Une assiette complète associe en général des légumes, un féculent et une source de protéines : viande, volaille ou poisson bien cuits, œufs bien cuits, avec un produit laitier.</p></div>
+
+    <div class="card"><h2>Les fruits</h2>
+      <p>Un fruit entier, à croquer, plutôt qu'un jus. Les fruits contiennent des sucres : ils se répartissent sur la journée, en fin de repas ou en collation, selon votre plan.</p></div>
+
+    <div class="card"><h2>À limiter</h2>
+      <ul>
+        <li>Les boissons sucrées : sodas, sirops, thés glacés.</li>
+        <li>Les jus de fruits, même 100 % pur jus : ils font monter la glycémie rapidement.</li>
+        <li>Les produits très sucrés : sucre, miel, confiture, bonbons, pâtisseries, viennoiseries, céréales sucrées du petit-déjeuner.</li>
+      </ul>
+      <p>L'eau reste la boisson à privilégier, à table comme dans la journée.</p></div>
+
+    <div class="card"><h2>Idées de repas</h2>
+      <p>Des exemples de composition, sans quantités : celles-ci dépendent de votre plan.</p>
+      <div class="meal"><b>Petit-déjeuner</b><span>Thé, café ou tisane sans sucre · pain complet ou aux céréales avec un peu de beurre · un yaourt nature ou du fromage blanc.</span></div>
+      <div class="meal"><b>Déjeuner</b><span>Carottes râpées · blanc de poulet ou poisson bien cuit · lentilles ou riz complet avec des haricots verts · un yaourt nature · un fruit.</span></div>
+      <div class="meal"><b>Collation</b><span>Un fruit et un yaourt nature, ou une tranche de pain complet avec un morceau d'emmental ou de comté (sans la croûte), ou quelques amandes ou noix nature.</span></div>
+      <div class="meal"><b>Dîner</b><span>Soupe de légumes · omelette bien cuite · pâtes complètes ou pain complet · fromage blanc.</span></div></div>
+
+    <div class="card"><h2>Les précautions de la grossesse</h2>
+      <p>Comme pour toute grossesse, certains aliments sont à éviter : fromages au lait cru, charcuteries comme les rillettes et les pâtés, poissons crus ou fumés, coquillages crus, viandes crues ou peu cuites, œufs crus, produits à base de soja, alcool. Les listes complètes sont dans les liens ci-dessous.</p></div>
+
+    <div class="card src"><h2>Sources</h2>
+      <ul>
+        <li>Assurance Maladie (ameli.fr), <a href="https://www.ameli.fr/assure/sante/devenir-parent/grossesse/difficultes-et-maladies-pendant-la-grossesse/diabete-gestationnel/traitement-suivi-femme-enceinte-bebe" target="_blank" rel="noopener noreferrer">Diabète gestationnel : diététique, activité physique, insuline et surveillance</a></li>
+        <li>Fédération Française des Diabétiques, <a href="https://www.federationdesdiabetiques.org/information/diabete-gestationnel" target="_blank" rel="noopener noreferrer">Le diabète gestationnel</a></li>
+        <li>Fédération Française des Diabétiques, plan alimentaire (diabète en général) : <a href="https://planalimentaire.federationdesdiabetiques.org/familles-aliment/les-feculents/" target="_blank" rel="noopener noreferrer">Les féculents</a> et <a href="https://planalimentaire.federationdesdiabetiques.org/familles-aliment/les-fruits-et-les-legumes/" target="_blank" rel="noopener noreferrer">Les fruits et les légumes</a></li>
+        <li>Assurance Maladie (ameli.fr), <a href="https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse-alimentation/les-aliments-eviter-et-les-precautions-d-hygiene-pendant-la-grossesse" target="_blank" rel="noopener noreferrer">Les aliments à éviter et les précautions d'hygiène pendant la grossesse</a></li>
+        <li>Manger Bouger (Santé publique France), <a href="https://www.mangerbouger.fr/manger-mieux/a-tout-age-et-a-chaque-etape-de-la-vie/les-recommandations-et-conseils-avant-pendant-et-apres-la-grossesse/quels-aliments-eviter-et-quelles-precautions-prendre-quand-on-est-enceinte" target="_blank" rel="noopener noreferrer">Quels aliments éviter et quelles précautions prendre quand on est enceinte ?</a></li>
+      </ul>
+      <p class="hint">Pages consultées le 30 novembre 2026. Les liens s'ouvrent sur internet.</p></div>
+
+    <div class="note" data-legal></div>
   </section>
 </div>
 
@@ -318,6 +411,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
   <div class="sheet" id="sheet"></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="viewer" id="viewer" role="dialog" aria-label="Photo du repas"><img id="viewerImg" alt="Photo du repas"><button id="viewerClose" aria-label="Fermer">✕</button></div>
 
 <script>
 /* ---------- constants ---------- */
@@ -334,7 +428,13 @@ const TYPES = [
   {id:'repas', label:'Repas', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 7c-2-2-6-1.5-6 3.5S9 21 12 19c3 2 6-3.5 6-8.5S14 5 12 7zM12 7c0-2 1-3.5 3-4"/></svg>'},
   {id:'insu', label:'Insuline', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 2l4 4M20 4l-9.5 9.5M14 6l4 4M8.5 11.5l4 4M3 21l4-4M6.5 13.5l4 4 5-5-4-4z"/></svg>'},
   {id:'acti', label:'Activité', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-4 4 1 2 4 3 1"/></svg>'},
+  // Weight and blood pressure are plain records: no threshold, no colour, no advice.
+  {id:'poids', label:'Poids', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 9a5 5 0 0 1 8 0M12 9l1.5-2"/></svg>'},
+  {id:'tension', label:'Tension', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 12h2.5l1.5-2.5 2 4.5 1.2-2h1.8"/></svg>'},
 ];
+const KINDS = [{id:'rapide', label:'Rapide'}, {id:'lente', label:'Lente'}]; // insulin type
+const PHOTO_TYPES = ['repas'];
+const BOUNDS = {poids:[35,200], sys:[70,220], dia:[40,140]}; // plausibility of the entry, not medical thresholds
 const DEFAULTS = {name:'', terme:'', unit:'gl', delay:'2h', tJeun:95, tPost1:140, tPost2:120, tLow:60};
 const KEY = 'douceglycemie.v1';
 // Legal mention shown in onboarding, profile and printed logbook.
@@ -347,10 +447,18 @@ let ui = {screen:'home', day: ymd(new Date()), today: ymd(new Date()), type:'gly
 
 function cleanEntries(list){
   // Drop anything malformed so a bad backup can never break the app.
-  const okTypes=['gly','repas','insu','acti'];
+  const okTypes=TYPES.map(t=>t.id);
+  const inR=(v,[a,b])=>typeof v!=='boolean' && v!=null && v!=='' && Number.isFinite(+v) && +v>=a && +v<=b;
   return (Array.isArray(list)?list:[]).filter(e=>e && typeof e.ts==='string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(e.ts) && okTypes.includes(e.type)
-    && (e.type!=='gly' || (Number.isFinite(+e.value) && MOMENTS.some(m=>m.id===e.moment))))
-    .map(e=>({...e, id:(String(e.id||'').replace(/[^a-z0-9_-]/gi,'')||Math.random().toString(36).slice(2)), value:e.type==='gly'?+e.value:undefined, amount:e.amount!=null?+e.amount:undefined, note:String(e.note||'')}));
+    && (e.type!=='gly' || (Number.isFinite(+e.value) && MOMENTS.some(m=>m.id===e.moment)))
+    && (e.type!=='poids' || inR(e.amount,BOUNDS.poids))
+    && (e.type!=='tension' || (inR(e.sys,BOUNDS.sys) && inR(e.dia,BOUNDS.dia))))
+    .map(e=>({...e, id:(String(e.id||'').replace(/[^a-z0-9_-]/gi,'')||Math.random().toString(36).slice(2)), value:e.type==='gly'?+e.value:undefined,
+      amount:e.type==='poids'?Math.round(+e.amount*10)/10:e.amount!=null?+e.amount:undefined, note:String(e.note||''),
+      // Type-specific fields are whitelisted; anything else of that name is dropped.
+      kind:e.type==='insu'&&KINDS.some(k=>k.id===e.kind)?e.kind:undefined,
+      sys:e.type==='tension'?Math.round(+e.sys):undefined, dia:e.type==='tension'?Math.round(+e.dia):undefined,
+      photo:e.photo===true&&PHOTO_TYPES.includes(e.type)?true:undefined}));
 }
 function cleanSettings(st){
   const s={...DEFAULTS,...(st||{})};
@@ -404,8 +512,78 @@ function weeksSA(dateStr){
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
 const $ = id => document.getElementById(id);
 
+/* ---------- meal photos (IndexedDB: localStorage is far too small for images) ---------- */
+// One JPEG data URL per entry id. Strings are stored rather than Blobs: older iOS versions lose Blobs in IndexedDB.
+const PH={db:null, ok:false, cache:new Map()};
+const PHOTO_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/;
+function phOpen(){ return new Promise(res=>{ try{
+  const r=indexedDB.open('douceglycemie',1);
+  r.onupgradeneeded=()=>{ if(!r.result.objectStoreNames.contains('photos')) r.result.createObjectStore('photos'); };
+  r.onsuccess=()=>{ PH.db=r.result; PH.ok=true; res(true); };
+  r.onerror=()=>res(false); r.onblocked=()=>res(false);
+}catch(e){ res(false); } }); }
+function phTx(mode,fn){ return new Promise((res,rej)=>{
+  if(!PH.ok) return rej(new Error('IndexedDB unavailable'));
+  try{ const tx=PH.db.transaction('photos',mode); const rq=fn(tx.objectStore('photos'));
+    tx.oncomplete=()=>res(rq?rq.result:undefined); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error);
+  }catch(e){ rej(e); } }); }
+function phRemember(id,d){ PH.cache.delete(id); PH.cache.set(id,d); if(PH.cache.size>12) PH.cache.delete(PH.cache.keys().next().value); }
+function phPut(id,d){ return phTx('readwrite',s=>s.put(d,id)).then(()=>phRemember(id,d)); }
+function phGet(id){ return PH.cache.has(id) ? Promise.resolve(PH.cache.get(id)) : phTx('readonly',s=>s.get(id)).then(d=>{ if(typeof d!=='string') return null; phRemember(id,d); return d; }); }
+function phDel(id){ PH.cache.delete(id); return phTx('readwrite',s=>s.delete(id)).catch(()=>{}); }
+function phClear(){ PH.cache.clear(); return phTx('readwrite',s=>s.clear()).catch(()=>{}); }
+// Shrink to 1024 px on the longest side, JPEG quality 0.7 (about 100-200 KB per photo).
+function compressPhoto(file){ return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file), img=new Image();
+  img.onload=()=>{ try{
+    const k=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.naturalWidth*k)); c.height=Math.max(1,Math.round(img.naturalHeight*k));
+    const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+    const d=c.toDataURL('image/jpeg',.7); URL.revokeObjectURL(url);
+    PHOTO_RE.test(d) ? res(d) : rej(new Error('encode'));
+  }catch(e){ URL.revokeObjectURL(url); rej(e); } };
+  img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('decode')); };
+  img.src=url; }); }
+function thumb(e){ return e.photo && PH.ok ? `<button class="ph" data-ph="${e.id}" aria-label="Voir la photo"><img alt="" data-ph-img="${e.id}"></button>` : ''; }
+function hydratePhotos(root){
+  root.querySelectorAll('img[data-ph-img]').forEach(im=>phGet(im.dataset.phImg).then(d=>{ if(d) im.src=d; else im.closest('.ph').remove(); }).catch(()=>{}));
+  root.querySelectorAll('[data-ph]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); openViewer(b.dataset.ph); });
+}
+function openViewer(src){ // an entry id or a data URL
+  const show=d=>{ if(!d) return toast('Photo introuvable'); $('viewerImg').src=d; $('viewer').classList.add('show'); };
+  if(src.startsWith('data:')) show(src); else phGet(src).then(show).catch(()=>toast('Photo introuvable'));
+}
+function closeViewer(){ $('viewer').classList.remove('show'); $('viewerImg').removeAttribute('src'); }
+$('viewerClose').onclick=closeViewer;
+$('viewer').onclick=e=>{ if(e.target===$('viewer')) closeViewer(); };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeViewer(); });
+// Keep the photo flags and the store consistent (after a restore, or if the browser dropped the store).
+async function phReconcile(){
+  if(!PH.ok) return;
+  try{
+    const keys=new Set(await phTx('readonly',s=>s.getAllKeys())); let changed=false;
+    db.entries.forEach(e=>{ const has=keys.has(e.id) && PHOTO_TYPES.includes(e.type); if(has) keys.delete(e.id);
+      if(!!e.photo!==has){ if(has) e.photo=true; else delete e.photo; changed=true; } });
+    for(const k of keys) await phDel(k); // photos without an entry
+    if(changed) save();
+  }catch(e){}
+}
+// Photos found in a backup replace the store; only valid JPEG data URLs for known meal ids are accepted.
+async function restorePhotos(photos){
+  if(!PH.ok) return;
+  if(photos && typeof photos==='object' && !Array.isArray(photos)){
+    await phClear();
+    const ids=new Set(db.entries.filter(e=>PHOTO_TYPES.includes(e.type)).map(e=>e.id));
+    for(const [id,d] of Object.entries(photos)){
+      if(ids.has(id) && typeof d==='string' && d.length<4e6 && PHOTO_RE.test(d)){ try{ await phPut(id,d); }catch(e){} }
+    }
+  }
+  await phReconcile();
+}
+
 /* ---------- navigation ---------- */
 function go(screen){
+  if(screen==='guide' && ui.screen!=='guide') ui.back=ui.screen; // the guide has a back button
   ui.screen=screen;
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id==='s-'+screen));
   document.querySelectorAll('nav.tab [data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===screen));
@@ -415,6 +593,7 @@ function go(screen){
 document.addEventListener('click', e=>{
   const g=e.target.closest('[data-go]'); if(g){ go(g.dataset.go); }
 });
+$('guideBack').onclick=()=>go(ui.back && ui.back!=='onboard' ? ui.back : 'home');
 
 /* ---------- render ---------- */
 function render(){
@@ -457,6 +636,9 @@ function renderHome(){
 
   $('pills').innerHTML = TYPES.map(t=>`<button class="pill ${t.id===ui.type?'on':''}" data-type="${t.id}" aria-label="${t.label}" aria-pressed="${t.id===ui.type}"><span class="ic">${t.icon}</span><span class="lbl">${t.label}</span></button>`).join('');
   $('pills').querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{ui.type=b.dataset.type; renderHome();});
+  // The row scrolls sideways on narrow phones: keep the selected pill fully visible.
+  const pl=$('pills'), on=pl.querySelector('.on');
+  if(on){ const l=on.offsetLeft-pl.offsetLeft, r=l+on.offsetWidth; if(l<pl.scrollLeft) pl.scrollLeft=l; else if(r>pl.scrollLeft+pl.clientWidth) pl.scrollLeft=r-pl.clientWidth; }
 
   const seg=$('seg');
   seg.querySelectorAll('button')[0].textContent = ui.type==='gly' ? 'Courbe du jour' : 'Résumé';
@@ -468,9 +650,10 @@ function renderHome(){
   $('homeCard').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delEntry(b.dataset.del));
   // Tapping a row opens it for editing (the ✕ button keeps deleting).
   $('homeCard').querySelectorAll('[data-edit]').forEach(r=>{
-    r.onclick=ev=>{ if(!ev.target.closest('.del')) editEntry(r.dataset.edit); };
+    r.onclick=ev=>{ if(!ev.target.closest('.del,.ph')) editEntry(r.dataset.edit); };
     r.onkeydown=ev=>{ if(ev.key==='Enter' && ev.target===r) editEntry(r.dataset.edit); };
   });
+  hydratePhotos($('homeCard'));
   const sa2=$('homeCard').querySelector('[data-go-carnet]'); if(sa2) sa2.onclick=()=>go('carnet');
 }
 function rank(s){ return {na:0,ok:0,warn:1,high:2,low:3}[s.k]; }
@@ -563,6 +746,9 @@ function summaryCard(){
   if(ui.type==='insu'){ const u=es.reduce((s,e)=>s+(+e.amount||0),0); big=`<div class="big"><span class="v">${num(u)}</span><span class="u">unités<br>sur la journée</span></div>`; }
   if(ui.type==='acti'){ const u=es.reduce((s,e)=>s+(+e.amount||0),0); big=`<div class="big"><span class="v">${num(u)}</span><span class="u">minutes<br>d'activité</span></div>`; }
   if(ui.type==='repas'){ big=`<div class="big"><span class="v">${es.length}</span><span class="u">repas<br>notés</span></div>`; }
+  const last=es[es.length-1];
+  if(ui.type==='poids'){ big=`<div class="big"><span class="v">${num(last.amount)}</span><span class="u">kg<br>à ${hm(last.ts)}</span></div>`; }
+  if(ui.type==='tension'){ big=`<div class="big"><span class="v">${last.sys}/${last.dia}</span><span class="u">mmHg<br>à ${hm(last.ts)}</span></div>`; }
   return head+big+`<div style="margin-top:10px">${es.map(rowOther).join('')}</div>`;
 }
 
@@ -578,28 +764,44 @@ function listCard(){
     <span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`; }).join('');
 }
 function rowOther(e){
-  const what = e.type==='insu' ? `${num(e.amount)} U${e.note?' · '+esc(e.note):''}` : e.type==='acti' ? `${num(e.amount)} min${e.note?' · '+esc(e.note):''}` : esc(e.note||'Repas');
-  return `<div class="row" data-edit="${e.id}" role="button" tabindex="0" aria-label="Modifier"><span class="bar" style="background:#c9cbf7"></span><div><div class="val" style="font-size:16px">${what}</div></div><span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`;
+  const n=e.note?' · '+esc(e.note):'';
+  const what = e.type==='insu' ? `${num(e.amount)} U${e.kind?' '+esc(e.kind):''}${n}` : e.type==='acti' ? `${num(e.amount)} min${n}`
+    : e.type==='poids' ? `${num(e.amount)} kg${n}` : e.type==='tension' ? `${esc(e.sys)}/${esc(e.dia)} mmHg${n}` : esc(e.note||'Repas');
+  return `<div class="row" data-edit="${e.id}" role="button" tabindex="0" aria-label="Modifier"><span class="bar" style="background:#c9cbf7"></span><div class="rc">${thumb(e)}<div class="val" style="font-size:16px">${what}</div></div><span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`;
 }
-function delEntry(id){ const e=db.entries.find(x=>x.id===id); const w={gly:'cette glycémie',repas:'ce repas',insu:'cette injection',acti:'cette activité'}[e?.type]||'cet élément'; if(!confirm('Supprimer '+w+' ?')) return false; db.entries=db.entries.filter(e=>e.id!==id); save(); render(); toast('Supprimé'); return true; }
+function delEntry(id){ const e=db.entries.find(x=>x.id===id); const w={gly:'cette glycémie',repas:'ce repas',insu:'cette injection',acti:'cette activité',poids:'cette pesée',tension:'cette mesure de tension'}[e?.type]||'cet élément'; if(!confirm('Supprimer '+w+' ?')) return false; db.entries=db.entries.filter(e=>e.id!==id); save(); if(e && e.photo) phDel(id); render(); toast('Supprimé'); return true; }
 
 /* ---------- carnet ---------- */
 const CARNET_COLS=['jeun','pdj','dej','din'];
-function renderCarnet(){
-  const all=[...new Set(gly().map(e=>e.ts.slice(0,10)))].sort().reverse();
+// The logbook lists every day with a glucose reading, an insulin dose, a weight or a blood pressure.
+const CARNET_TYPES=['gly','insu','poids','tension'];
+function carnetDays(){
+  const all=[...new Set(db.entries.filter(e=>CARNET_TYPES.includes(e.type)).map(e=>e.ts.slice(0,10)))].sort().reverse();
   const limit=new Date(); limit.setDate(limit.getDate()-(ui.carnet-1));
-  const withData = ui.carnet ? all.filter(k=>k>=ymd(limit)) : all;
+  return {all, days: ui.carnet ? all.filter(k=>k>=ymd(limit)) : all};
+}
+// Second line of a day, as plain text (shared by the screen, the print view and the PDF). Records only, no judgement.
+function dayExtras(k){
+  const out=[];
+  const ins=ofDay(k,'insu'); if(ins.length) out.push('Insuline : '+ins.map(e=>(e.kind?e.kind+' ':'')+num(e.amount)+' U '+hm(e.ts)).join(', '));
+  const po=ofDay(k,'poids'); if(po.length) out.push('Poids : '+po.map(e=>num(e.amount)+' kg').join(', '));
+  const te=ofDay(k,'tension'); if(te.length) out.push('Tension : '+te.map(e=>e.sys+'/'+e.dia+' mmHg '+hm(e.ts)).join(', '));
+  return out.join(' · ');
+}
+const longDate=k=>parseYmd(k).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const shortDay=k=>parseYmd(k).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'numeric'});
+function renderCarnet(){
+  const {all, days:withData}=carnetDays();
   const first=withData[withData.length-1], lastD=withData[0];
-  const dd=k=>parseYmd(k).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-  $('printHead').innerHTML = withData.length ? `<b style="font-size:18px">Carnet de glycémie${S().name?' – '+esc(S().name):''}</b><div class="sub">Du ${dd(first)} au ${dd(lastD)}${S().terme?' · terme prévu le '+dd(S().terme):''}</div>` : '';
+  $('printHead').innerHTML = withData.length ? `<b style="font-size:18px">Carnet de glycémie${S().name?' – '+esc(S().name):''}</b><div class="sub">Du ${longDate(first)} au ${longDate(lastD)}${S().terme?' · terme prévu le '+longDate(S().terme):''}</div>` : '';
   if(!withData.length){ $('carnet').innerHTML='<div class="card empty">Le carnet se remplit au fur et à mesure de vos mesures.</div>'; return; }
   let h=`<table class="tbl"><thead><tr><th>Jour</th>${CARNET_COLS.map(c=>`<th>${mom(c).short}</th>`).join('')}<th>Autre</th></tr></thead><tbody>`;
   withData.forEach(k=>{
-    const es=ofDay(k,'gly'); const d=parseYmd(k);
-    const lbl=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'numeric'});
-    h+=`<tr><td>${lbl}</td>`;
+    const es=ofDay(k,'gly');
+    h+=`<tr><td>${shortDay(k)}</td>`;
     CARNET_COLS.forEach(c=>{ const m=es.filter(e=>e.moment===c); h+='<td>'+(m.map(cell).join('<br>')||'<span style="color:#ccc">–</span>')+'</td>'; });
     const o=es.filter(e=>!CARNET_COLS.includes(e.moment)); h+='<td>'+(o.map(cell).join('<br>')||'<span style="color:#ccc">–</span>')+'</td></tr>';
+    const x=dayExtras(k); if(x) h+=`<tr class="xtra"><td colspan="6">${esc(x)}</td></tr>`;
   });
   h+=`</tbody></table><p class="hint">${ui.carnet&&all.length>withData.length?`<b>${withData.length} jours affichés sur ${all.length}.</b> Touchez « Tout » pour voir l'historique complet.<br>`:''}Valeurs en ${unitLbl()}. Vert : dans l'objectif · orange (↑) : un peu haut, moins de ${fmt(15)} au-dessus · rouge (↑↑) : haut · bleu (↓) : bas · gris : sans objectif.<br>Objectifs : à jeun &lt; ${fmt(S().tJeun)}, ${dl()} après le début du repas &lt; ${fmt(target('dej'))}.<span class="no-print"><br>Touchez une valeur pour la modifier.</span></p>`;
   $('carnet').innerHTML=h;
@@ -609,18 +811,102 @@ function cell(e){ const s=status(e); const mark={warn:' ↑',high:' ↑↑',low:
 $('cRange').querySelectorAll('button').forEach(b=>b.onclick=()=>{ ui.carnet=+b.dataset.d; $('cRange').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); renderCarnet(); });
 $('printBtn').onclick=()=>window.print();
 $('csvBtn').onclick=()=>{
-  const rows=[['date','heure','type','moment','valeur','unite','quantite','note']];
-  db.entries.slice().sort((a,b)=>a.ts<b.ts?-1:1).forEach(e=>rows.push([e.ts.slice(0,10),hm(e.ts),TYPES.find(t=>t.id===e.type).label,e.type==='gly'?mom(e.moment).label:'',e.type==='gly'?fmt(e.value):'',e.type==='gly'?unitLbl():'',e.amount!=null?num(e.amount):'',e.note??'']));
+  const rows=[['date','heure','type','moment','valeur','unite','quantite','note','unite_quantite','type_insuline','systolique_mmHg','diastolique_mmHg','photo']];
+  const qu={insu:'U',acti:'min',poids:'kg'};
+  db.entries.slice().sort((a,b)=>a.ts<b.ts?-1:1).forEach(e=>rows.push([e.ts.slice(0,10),hm(e.ts),TYPES.find(t=>t.id===e.type).label,e.type==='gly'?mom(e.moment).label:'',e.type==='gly'?fmt(e.value):'',e.type==='gly'?unitLbl():'',e.amount!=null?num(e.amount):'',e.note??'',
+    e.amount!=null?(qu[e.type]||''):'',e.kind||'',e.type==='tension'?e.sys:'',e.type==='tension'?e.dia:'',e.photo?'oui':'']));
   // Prefix cells starting with = + - @ so Excel never reads them as formulas.
   const csv=rows.map(r=>r.map(v=>{ v=String(v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }).join(';')).join('\r\n');
-  shareFile('glycemie-'+ymd(new Date())+'.csv','﻿'+csv,'text/csv');
+  shareFile('glycemie-'+ymd(new Date())+'.csv','\ufeff'+csv,'text/csv');
+};
+
+/* ---------- logbook as a real PDF file (jsPDF + AutoTable, vendored, loaded only on demand) ---------- */
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=()=>res(); s.onerror=()=>{ s.remove(); rej(new Error('load '+src)); }; document.head.appendChild(s); }); }
+let pdfLibs=null;
+function loadPdfLibs(){ return pdfLibs || (pdfLibs=loadScript('vendor/jspdf.umd.min.js').then(()=>loadScript('vendor/jspdf.plugin.autotable.min.js')).catch(e=>{ pdfLibs=null; throw e; })); }
+// The built-in Helvetica only knows Latin-1 (WinAnsi): accents are fine, arrows and typographic signs are not.
+function pdfSafe(s){ return String(s).replace(/[\u2018\u2019]/g,"'").replace(/[\u2013\u2014]/g,'-').replace(/\u0153/g,'oe').replace(/\u0152/g,'OE').replace(/\u2026/g,'...').replace(/[\u00a0\u2009\u202f]/g,' ').replace(/[^\n\x20-\x7e\xa1-\xff]/g,''); }
+const PDF_MARK={warn:' +',high:' ++',low:' -'}; // ASCII stand-ins for the arrows of the screen
+function buildPdf(){
+  const {days}=carnetDays(), T=pdfSafe;
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=14;
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  doc.setFont('helvetica','bold'); doc.setFontSize(17); doc.setTextColor(29,29,43);
+  doc.text(T('Carnet de glycémie'+(S().name?' - '+S().name:'')),M,20);
+  doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(85,85,106);
+  doc.text(doc.splitTextToSize(T('Du '+longDate(days[days.length-1])+' au '+longDate(days[0])+(S().terme?' · terme prévu le '+longDate(S().terme):'')),W-2*M),M,27);
+  const body=[];
+  days.forEach(k=>{
+    const es=ofDay(k,'gly');
+    const cellFor=list=>{
+      if(!list.length) return {content:''};
+      const sts=list.map(status), worst=sts.reduce((a,b)=>rank(b)>rank(a)?b:a); // several readings in one cell: colour of the most notable
+      return {content:list.map((e,i)=>fmt(e.value)+(PDF_MARK[sts[i].k]||'')).join('\n'), styles:{fillColor:rgb(worst.bg), textColor:rgb(worst.tc), fontStyle:sts.some(s=>PDF_MARK[s.k])?'bold':'normal'}};
+    };
+    body.push([{content:T(shortDay(k)), styles:{halign:'left'}}, ...CARNET_COLS.map(c=>cellFor(es.filter(e=>e.moment===c))), cellFor(es.filter(e=>!CARNET_COLS.includes(e.moment)))]);
+    const x=dayExtras(k); if(x) body.push([{content:T(x), colSpan:6, styles:{halign:'left', fontSize:10, textColor:[70,70,90], fillColor:[247,247,252]}}]);
+  });
+  doc.autoTable({startY:33, margin:{left:M,right:M,top:16,bottom:20}, theme:'grid', rowPageBreak:'avoid',
+    head:[['Jour',...CARNET_COLS.map(c=>T(mom(c).short)),'Autre']], body,
+    styles:{font:'helvetica',fontSize:11,halign:'center',valign:'middle',cellPadding:2,lineColor:[221,221,221],lineWidth:.2,textColor:[29,29,43]},
+    headStyles:{fillColor:[238,240,255],textColor:[29,29,43],fontStyle:'bold',fontSize:10.5},
+    columnStyles:{0:{cellWidth:31,halign:'left'}}});
+  // Legend, targets and legal mention, never smaller than 10 pt.
+  let y=doc.lastAutoTable.finalY+8;
+  const para=(txt,style)=>{
+    doc.setFont('helvetica',style||'normal'); doc.setFontSize(10);
+    const lines=doc.splitTextToSize(T(txt),W-2*M), hgt=lines.length*4.6;
+    if(y+hgt>H-20){ doc.addPage(); y=20; }
+    doc.text(lines,M,y); y+=hgt+2.5;
+  };
+  doc.setTextColor(60,60,80);
+  para('Valeurs en '+unitLbl()+'. Marqueurs après la valeur : + un peu haut (moins de '+fmt(15)+' au-dessus de l\'objectif), ++ haut, - bas (sous '+fmt(S().tLow)+'). Case grise : mesure sans objectif.');
+  para('Objectifs : à jeun < '+fmt(S().tJeun)+', '+dl()+' après le début du repas < '+fmt(target('dej'))+'.');
+  para('Insuline, poids et tension sont recopiés tels que saisis.');
+  y+=2; para(LEGAL.replace(/<[^>]+>/g,''));
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(120,120,140);
+    doc.text(T('Douce Glycémie · édité le '+longDate(ymd(new Date()))),M,H-10); doc.text('Page '+i+'/'+n,W-M,H-10,{align:'right'}); }
+  return doc;
+}
+$('pdfBtn').onclick=async()=>{
+  const b=$('pdfBtn'); if(b.disabled) return;
+  if(!carnetDays().days.length) return toast('Le carnet est encore vide');
+  b.disabled=true; b.textContent='Préparation…';
+  try{ await loadPdfLibs(); await shareFile('carnet-glycemie-'+ymd(new Date())+'.pdf', buildPdf().output('blob'), 'application/pdf'); }
+  catch(e){ toast('Impossible de créer le PDF'); }
+  b.disabled=false; b.textContent='Envoyer le PDF';
 };
 // iPhone home-screen apps handle the share sheet better than blob downloads.
+// Returns false only when the user cancelled. `content` is a string or a Blob.
 async function shareFile(name,content,type){
-  try{ const f=new File([content],name,{type}); if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return true; } }
-  catch(e){ if(e && e.name==='AbortError') return false; }
+  let f=null;
+  try{ f=new File([content],name,{type}); }catch(e){}
+  if(f && navigator.canShare && navigator.canShare({files:[f]})){
+    try{ await navigator.share({files:[f]}); return true; }
+    catch(e){
+      if(e && e.name==='AbortError') return false;
+      // The tap "expired" while the file was being prepared: ask for a fresh tap instead of failing.
+      if(e && e.name==='NotAllowedError') return askShare(f);
+    }
+  }
   download(name,content,type); return true;
 }
+let sheetClose=null; // called once if the sheet is dismissed
+function askShare(file){ return new Promise(res=>{
+  let settled=false;
+  const end=v=>{ if(settled) return; settled=true; sheetClose=null; closeSheet(); res(v); };
+  $('sheet').innerHTML=`<div class="grab"></div><h2>Votre fichier est prêt</h2><p class="sub" style="font-size:15px;margin:6px 0 0">${esc(file.name)}</p>
+    <div class="actions"><button class="btn ghost" id="shNo">Annuler</button><button class="btn primary" id="shGo">Partager</button></div>`;
+  sheetClose=()=>end(false);
+  $('shNo').onclick=()=>end(false);
+  $('shGo').onclick=async()=>{
+    try{ await navigator.share({files:[file]}); end(true); }
+    catch(e){ if(e && e.name==='AbortError') return end(false); download(file.name,file,file.type); end(true); }
+  };
+  document.body.classList.add('open');
+}); }
 function download(name,content,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
 
 /* ---------- stats ---------- */
@@ -697,16 +983,16 @@ function renderProfil(){
 $('backupBtn').onclick=()=>doBackup();
 async function doBackup(){
   const name='douce-glycemie-sauvegarde-'+ymd(new Date())+'.json';
-  const data=JSON.stringify({...db, lastBackup:new Date().toISOString()},null,1);
+  const out={...db, lastBackup:new Date().toISOString()};
+  // Photos are optional: they make the file much heavier.
+  if(PH.ok && db.entries.some(e=>e.photo) && confirm('Inclure les photos des repas ? (fichier plus lourd)')){
+    out.photos={};
+    for(const e of db.entries){ if(!e.photo) continue; try{ const d=await phTx('readonly',s=>s.get(e.id)); if(typeof d==='string') out.photos[e.id]=d; }catch(_){} }
+  }
   // On iPhone the share sheet lets the user save to Files/iCloud or send by mail.
-  try{
-    const file=new File([data],name,{type:'application/json'});
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file], title:'Sauvegarde Douce Glycémie'});
-    } else download(name,data,'application/json');
-    db.lastBackup=new Date().toISOString(); db.backupSnooze=null; save();
-    toast('Sauvegarde faite ✓'); render();
-  }catch(e){ if(e && e.name==='AbortError') return; download(name,data,'application/json'); db.lastBackup=new Date().toISOString(); save(); render(); }
+  if(!(await shareFile(name, JSON.stringify(out,null,1), 'application/json'))) return; // cancelled: not counted as a backup
+  db.lastBackup=new Date().toISOString(); db.backupSnooze=null; save();
+  toast('Sauvegarde faite ✓'); render();
 }
 function renderBackupReminder(){
   const slot=$('backupSlot'); if(!slot) return;
@@ -728,10 +1014,13 @@ $('restoreInp').onchange=async e=>{
   try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.entries)) throw 0;
     const nd=fromData(d);
     if(!confirm('Remplacer les données actuelles par cette sauvegarde ('+nd.entries.length+' éléments) ?')) return;
-    db=nd; if(save()){ toast('Sauvegarde restaurée'); go('home'); armNotification(); }
+    const before=db; db=nd;
+    if(!save()){ db=before; return; }
+    await restorePhotos(d.photos); // ignores photos of unknown ids and anything that is not a JPEG data URL
+    toast('Sauvegarde restaurée'); go('home'); armNotification();
   }catch(_){ toast('Fichier de sauvegarde invalide'); }
 };
-$('resetBtn').onclick=()=>{ if(!confirm('Avez-vous fait une sauvegarde ? Sinon, annulez et touchez « Sauvegarder » d\'abord.')) return; if(confirm('Effacer toutes les mesures et réglages ? Cette action est définitive.')){ db={settings:{...DEFAULTS},entries:[],onboarded:false}; save(); ui.ob=0; go('onboard'); } };
+$('resetBtn').onclick=()=>{ if(!confirm('Avez-vous fait une sauvegarde ? Sinon, annulez et touchez « Sauvegarder » d\'abord.')) return; if(confirm('Effacer toutes les mesures et réglages ? Cette action est définitive.')){ db={settings:{...DEFAULTS},entries:[],onboarded:false}; save(); phClear(); ui.ob=0; go('onboard'); } };
 
 /* ---------- add sheet ---------- */
 // With `edit` (an existing entry) the sheet is pre-filled and saves in place; the type is then locked.
@@ -742,7 +1031,24 @@ function openAdd(type, presetMoment, edit){
   const h=now.getHours();
   // Only pre-select "À jeun" early in the morning if not measured yet; otherwise she must pick (wrong moment = wrong target).
   const guess = !edit && isToday && h>=4 && h<10 && !ofDay(ui.day,'gly').some(e=>e.moment==='jeun') ? 'jeun' : null;
-  let state={type, moment:edit ? edit.moment : presetMoment||guess};
+  // photo: newly picked data URL; saved: the photo already stored for this entry; photoGone: she removed it.
+  let state={type, moment:edit ? edit.moment : presetMoment||guess, kind:edit ? edit.kind||null : null, photo:null, saved:null, photoGone:false, busy:false};
+  const AMT={insu:['Unités d\'insuline','6'], acti:['Durée (minutes)','20'], poids:['Poids (kg)','68,5']};
+  const NOTE={gly:'ex : repas au restaurant', repas:'ex : pâtes, salade, yaourt', insu:'ex : avant le dîner', acti:'ex : marche', poids:'ex : le matin', tension:'ex : au repos'};
+  const dec=v=>v!=null ? esc(String(v).replace('.',',')) : '';
+  const drawPhoto=()=>{
+    const box=$('aPhoto'); if(!box) return;
+    const cur=state.photo || (state.photoGone ? null : state.saved);
+    box.innerHTML = cur
+      ? `<button class="ph" id="aPhView" aria-label="Voir la photo"><img alt="" src="${cur}"></button><label class="pbtn">Changer<input type="file" accept="image/*" id="aLib" hidden></label><button class="pbtn" id="aPhDel">Retirer</button>`
+      // Two buttons: on iPhone `capture` opens the camera directly, the other one offers the photo library.
+      : `<label class="pbtn">📷 Ajouter une photo<input type="file" accept="image/*" capture="environment" id="aCam" hidden></label><label class="pbtn">🖼️ Choisir une photo<input type="file" accept="image/*" id="aLib" hidden></label>`;
+    const pick=async inp=>{ const f=inp.files[0]; inp.value=''; if(!f) return;
+      try{ state.photo=await compressPhoto(f); state.photoGone=false; drawPhoto(); }catch(_){ toast('Impossible de lire cette photo'); } };
+    box.querySelectorAll('input[type=file]').forEach(i=>i.onchange=()=>pick(i));
+    if(cur){ $('aPhView').onclick=()=>openViewer(cur); $('aPhDel').onclick=()=>{ state.photo=null; state.photoGone=true; drawPhoto(); }; }
+  };
+  if(edit && edit.photo && PH.ok) phGet(edit.id).then(d=>{ state.saved=d; drawPhoto(); }).catch(()=>{});
   const draw=()=>{
     const t=state.type;
     $('sheet').innerHTML=`<div class="grab"></div><h2>${edit?'Modifier':'Ajouter'}</h2>
@@ -751,32 +1057,62 @@ function openAdd(type, presetMoment, edit){
         <div class="valwrap"><input class="valinp" id="aVal" inputmode="decimal" placeholder="${S().unit==='gl'?'0,92':'92'}" autocomplete="off" value="${edit?fmt(edit.value):''}"><div class="sub">${unitLbl()}</div><div class="preview" id="aPrev"></div></div>
         <label class="f">Moment</label><div class="chips" id="aMom">${MOMENTS.map(m=>`<button class="chip ${m.id===state.moment?'on':''}" data-v="${m.id}">${m.label}</button>`).join('')}</div>`
       : t==='repas' ? `<label class="f">Qu'avez-vous mangé ?</label>`
-      : `<label class="f">${t==='insu'?'Unités d\'insuline':'Durée (minutes)'}</label><input class="inp" id="aAmt" inputmode="decimal" placeholder="${t==='insu'?'6':'20'}" value="${edit&&edit.amount!=null?esc(String(edit.amount).replace('.',',')):''}">`}
+      : t==='tension' ? `<label class="f">Tension artérielle (mmHg)</label>
+        <div class="grid2"><div><div class="hint">Systolique (le grand chiffre)</div><input class="inp" id="aSys" inputmode="numeric" placeholder="120" autocomplete="off" value="${edit?esc(edit.sys):''}"></div>
+        <div><div class="hint">Diastolique (le petit chiffre)</div><input class="inp" id="aDia" inputmode="numeric" placeholder="80" autocomplete="off" value="${edit?esc(edit.dia):''}"></div></div>
+        <p class="hint">En mmHg, comme sur l'appareil : 120 / 80 (et non 12 / 8).</p>`
+      : `<label class="f">${AMT[t][0]}</label><input class="inp" id="aAmt" inputmode="decimal" placeholder="${AMT[t][1]}" autocomplete="off" value="${edit?dec(edit.amount):''}">
+        ${t==='insu'?`<label class="f">Type d'insuline</label><div class="chips" id="aKind">${KINDS.map(k=>`<button class="chip ${k.id===state.kind?'on':''}" data-v="${k.id}">${k.label}</button>`).join('')}</div>`:''}`}
       <div class="grid2" style="margin-top:6px"><div><label class="f">Jour</label><input class="inp" type="date" id="aDate" value="${dateVal}" max="${ymd(now)}"></div><div><label class="f">${t==='repas'?'Heure du début du repas':'Heure'}</label><input class="inp" type="time" id="aTime" value="${timeVal}"></div></div>
-      <label class="f">${t==='repas'?'Description':'Note (facultatif)'}</label><input class="inp" id="aNote" placeholder="${t==='gly'?'ex : repas au restaurant':t==='repas'?'ex : pâtes, salade, yaourt':t==='insu'?'ex : rapide, avant dîner':'ex : marche'}" value="${edit?esc(edit.note):''}">
+      <label class="f">${t==='repas'?'Description':'Note (facultatif)'}</label><input class="inp" id="aNote" placeholder="${NOTE[t]}" value="${edit?esc(edit.note):''}">
+      ${PHOTO_TYPES.includes(t) && PH.ok ? '<div class="photo-box" id="aPhoto"></div>' : ''}
       <div class="actions"><button class="btn ghost" id="aCancel">Annuler</button><button class="btn primary" id="aOk">Enregistrer</button></div>
       ${edit?'<button class="btn ghost" id="aDel" style="width:100%;color:var(--high)">Supprimer</button>':''}`;
+    drawPhoto();
     if(edit) $('aDel').onclick=()=>{ if(delEntry(edit.id)) closeSheet(); };
     else $('aType').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{state.type=c.dataset.v; draw();});
     if(t==='gly'){
       $('aMom').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ state.moment=c.dataset.v; $('aMom').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); prev(); });
       const prev=()=>{ const v=toMg($('aVal').value); const p=$('aPrev'); if(isNaN(v)||v<=0){p.textContent='';return;} const s=status({value:v,moment:state.moment}); p.textContent=s.t; p.style.color=s.c; };
       $('aVal').oninput=prev;
-      if(edit) prev(); else setTimeout(()=>$('aVal').focus(),250);
+      if(edit) prev(); else setTimeout(()=>{ const i=$('aVal'); if(i) i.focus(); },250);
     }
+    if(t==='insu') $('aKind').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ state.kind=c.dataset.v; $('aKind').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); });
     $('aCancel').onclick=closeSheet;
-    $('aOk').onclick=()=>{
+    $('aOk').onclick=async()=>{
+      if(state.busy) return;
       const d=$('aDate').value||dateVal, tm=$('aTime').value||'12:00';
       const local=d+'T'+tm;
       if(new Date(local).getTime() > Date.now()+5*60000) return toast('La date et l\'heure ne peuvent pas être dans le futur');
       const e=edit ? {...edit, ts:local, note:$('aNote').value.trim()}
         : {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:t, ts:local, note:$('aNote').value.trim()};
+      const pf=v=>parseFloat(String(v).replace(',','.'));
       if(t==='gly'){ const v=toMg($('aVal').value);
         if(isNaN(v)||v<20||v>600){ toast(S().unit==='gl'?'Valeur entre 0,20 et 6,00 g/L':'Valeur entre 20 et 600 mg/dL'); return; }
         if(!state.moment) return toast('Choisissez le moment de la mesure');
         e.value=v; e.moment=state.moment; }
-      else if(t!=='repas'){ const a=parseFloat(String($('aAmt').value).replace(',','.')); if(isNaN(a)||a<=0){ toast('Indiquez une quantité'); return; } e.amount=a; }
-      else if(!e.note){ toast('Décrivez le repas'); return; }
+      else if(t==='repas'){ if(!e.note){ toast('Décrivez le repas'); return; } }
+      else if(t==='tension'){
+        const sy=pf($('aSys').value), di=pf($('aDia').value), [s0,s1]=BOUNDS.sys, [d0,d1]=BOUNDS.dia;
+        // Plausibility of the typing only (unit mix-up, swapped fields): never a medical judgement.
+        if(!Number.isInteger(sy)||sy<s0||sy>s1) return toast('Systolique : un nombre entier entre '+s0+' et '+s1+' mmHg');
+        if(!Number.isInteger(di)||di<d0||di>d1) return toast('Diastolique : un nombre entier entre '+d0+' et '+d1+' mmHg');
+        if(di>=sy) return toast('La systolique est le plus grand des deux chiffres');
+        e.sys=sy; e.dia=di; }
+      else if(t==='poids'){ const a=pf($('aAmt').value), [p0,p1]=BOUNDS.poids;
+        if(isNaN(a)||a<p0||a>p1) return toast('Poids entre '+p0+' et '+p1+' kg');
+        e.amount=Math.round(a*10)/10; }
+      else { const a=pf($('aAmt').value); if(isNaN(a)||a<=0){ toast('Indiquez une quantité'); return; } e.amount=a;
+        if(t==='insu'){ if(!state.kind) return toast('Choisissez le type d\'insuline : rapide ou lente'); e.kind=state.kind; } }
+      // Photo flag first (saved with the entry), the image itself goes to IndexedDB right after.
+      const withPhoto=PHOTO_TYPES.includes(t) && PH.ok;
+      if(withPhoto){ if(state.photo) e.photo=true; else if(state.photoGone) delete e.photo; }
+      const syncPhoto=async()=>{
+        if(!withPhoto) return true;
+        if(state.photo){ try{ await phPut(e.id,state.photo); }catch(_){ delete e.photo; save(); toast('La photo n\'a pas pu être enregistrée'); return false; } }
+        else if(state.photoGone && edit && edit.photo) await phDel(e.id);
+        return true;
+      };
       const done=()=>{ if(t==='gly'){ const s=status(e); toast(s.k==='ok'?'Enregistré · dans l\'objectif ✓':s.k==='low'?'Enregistré · glycémie basse':'Enregistré · '+s.t.toLowerCase()); } else toast('Enregistré'); };
       if(edit){
         // Save in place (same id). Editing never starts or clears the meal timer: only creation does.
@@ -784,21 +1120,23 @@ function openAdd(type, presetMoment, edit){
         if(i<0){ closeSheet(); render(); return toast('Cet élément n\'existe plus'); }
         const before=db.entries[i]; db.entries[i]=e;
         if(!save()){ db.entries[i]=before; return; }
+        state.busy=true; const ok=await syncPhoto();
         if(ui.screen==='home') ui.day=d;
-        closeSheet(); render(); done(); return;
+        closeSheet(); render(); if(ok) done(); return;
       }
       db.entries.push(e);
       if(t==='repas') maybeTimerFromMeal(e);
       if(t==='gly' && db.timer && e.moment===db.timer.meal && new Date(e.ts) >= new Date(db.timer.start)) db.timer=null;
       if(!save()) return;
+      state.busy=true; const ok=await syncPhoto();
       ui.day=d; ui.type=t; closeSheet(); if(ui.screen!=='home') go('home'); else render();
-      done();
+      if(ok) done();
     };
   };
   draw();
   document.body.classList.add('open');
 }
-function closeSheet(){ document.body.classList.remove('open'); }
+function closeSheet(){ document.body.classList.remove('open'); const f=sheetClose; sheetClose=null; if(f) f(); }
 // Tapping outside first just closes the keyboard, so a typed value is never lost by accident.
 $('sheetBg').onclick=()=>{ const a=document.activeElement; if(a && a.matches && a.matches('#sheet input')) a.blur(); else closeSheet(); };
 $('addBtn').onclick=()=>openAdd();
@@ -930,6 +1268,8 @@ function renderInstall(){
 /* ---------- start ---------- */
 go(db.onboarded || db.entries.length ? 'home' : 'onboard');
 armNotification();
+// Photos need IndexedDB; without it the photo button and the thumbnails simply stay hidden.
+phOpen().then(ok=>{ if(ok) phReconcile().then(render); });
 // Ask the browser to never evict our data (silently ignored where unsupported).
 if(navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p=>{ if(!p) navigator.storage.persist(); }).catch(()=>{});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
