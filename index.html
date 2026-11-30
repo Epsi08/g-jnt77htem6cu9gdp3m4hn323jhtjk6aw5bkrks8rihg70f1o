@@ -55,7 +55,7 @@ button{cursor:pointer;border:0;background:none}
 
 /* advice */
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#5aa39a;background:#ffffffb0;border-radius:99px;padding:5px 11px}
-.advice{font-size:28px;line-height:1.15;font-weight:400;margin:10px 0 18px;letter-spacing:-.3px}
+.advice{font-size:22px;line-height:1.2;font-weight:400;margin:10px 0 14px;letter-spacing:-.2px}
 
 /* pills */
 .pills{display:flex;gap:10px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
@@ -101,6 +101,8 @@ button{cursor:pointer;border:0;background:none}
 .row .mom{font-size:12px;color:var(--muted)}
 .row .tm{font-size:14px;color:#55556a}
 .row .del{width:40px;height:40px;border-radius:50%;color:#77778d;display:grid;place-items:center}
+.row[data-edit]{cursor:pointer}
+.row[data-edit]:active{background:#f7f7fc}
 .tag{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600}
 
 /* carnet */
@@ -114,8 +116,9 @@ p.lead{color:var(--muted);margin:0 0 16px;font-size:15px}
 .tbl td:last-child{border-radius:0 12px 12px 0}
 .cell{display:inline-block;min-width:38px;padding:3px 4px;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cell.out{font-weight:800}
+button.cell{font-weight:inherit;line-height:inherit;margin:1px 0}
 .banner{background:#fff4e5;border:1px solid #f3d3a6;border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:14px;color:#6b4a14}
-.print-head{display:none}
+.print-head,.print-foot{display:none}
 .actions{display:flex;gap:10px;margin:14px 0}
 .btn{flex:1;padding:14px;border-radius:16px;background:#fff;font-weight:600;box-shadow:0 4px 14px #7b7fe614;text-align:center}
 .btn.primary{background:linear-gradient(90deg,var(--violet),var(--violet-2));color:#fff}
@@ -175,6 +178,16 @@ label.f{display:block;margin:14px 0 6px;font-size:14px;color:#55556a;font-weight
 .start-meal .e{font-size:22px}
 .start-meal b{display:block;font-size:15px;font-weight:600}
 .start-meal span{font-size:13px;color:var(--muted)}
+/* today's checklist */
+.today{background:#fff;border-radius:var(--radius);padding:12px 10px 8px;margin-bottom:16px;box-shadow:0 6px 24px #6a6ad014}
+.today .th{display:flex;justify-content:space-between;align-items:center;padding:0 6px 8px}
+.today .th b{font-size:15px;font-weight:600}
+.today .th span{font-size:13px;font-weight:600;color:var(--muted)}
+.today .items{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.ck{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0;border-radius:14px;min-width:0}
+.ck .o{height:28px;min-width:28px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:700;padding:0 8px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ck .o.todo{width:28px;padding:0;border:1.5px dashed #b9bbe6}
+.ck .l{font-size:11px;color:var(--muted);line-height:1.15;text-align:center}
 /* nav */
 nav.tab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 36px);max-width:444px;background:#fff;border-radius:99px;display:flex;justify-content:space-around;align-items:center;padding:8px;box-shadow:0 10px 30px #5b5bb026;z-index:30}
 nav.tab button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#6b6b82}
@@ -201,12 +214,13 @@ nav.tab button.add{background:var(--ink);color:#fff}
 
 @media print{
   body{background:#fff}
-  nav.tab,.actions,.no-print,.top{display:none!important}
+  nav.tab,.actions,.no-print,.top,#sheetWrap,.toast{display:none!important}
   .screen{display:none!important}
   #s-carnet{display:block!important}
   .tbl td{border:1px solid #ddd}
   .app{padding:0;max-width:none}
   .print-head{display:block;margin-bottom:8px}
+  .print-foot{display:block;font-size:11px;line-height:1.4;color:#555;border-top:1px solid #ddd;margin-top:10px;padding-top:6px}
   .lead{display:none}
 }
 </style>
@@ -240,6 +254,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
 
     <div id="installSlot"></div>
     <div id="backupSlot"></div>
+    <div id="checkSlot"></div>
     <div id="timerSlot"></div>
     <div class="pills" id="pills"></div>
 
@@ -261,6 +276,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
     <div class="range no-print" id="cRange"><button data-d="21" class="on">3 semaines</button><button data-d="0">Tout</button></div>
     <div class="print-head" id="printHead"></div>
     <div id="carnet"></div>
+    <div class="print-foot" data-legal></div>
   </section>
 
   <!-- STATS -->
@@ -285,7 +301,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
       <label class="btn" style="cursor:pointer">Restaurer<input type="file" accept="application/json" id="restoreInp" hidden></label>
     </div>
     <button class="btn ghost" id="resetBtn" style="width:100%">Tout effacer</button>
-    <div class="note">Vos données restent uniquement sur ce téléphone, dans l'app installée sur l'écran d'accueil (Safari garde des données séparées). Supprimer l'icône efface les mesures. Rien n'est envoyé sur internet. Pensez à faire une sauvegarde de temps en temps : le bouton Sauvegarder permet de l'enregistrer dans Fichiers/iCloud ou de vous l'envoyer par mail.<br><br>Cette application aide à tenir le carnet. Elle ne remplace pas l'avis de votre médecin, diabétologue ou sage-femme.</div>
+    <div class="note">Vos données restent uniquement sur ce téléphone, dans l'app installée sur l'écran d'accueil (Safari garde des données séparées). Supprimer l'icône efface les mesures. Rien n'est envoyé sur internet. Pensez à faire une sauvegarde de temps en temps : le bouton Sauvegarder permet de l'enregistrer dans Fichiers/iCloud ou de vous l'envoyer par mail.<br><br><span data-legal></span></div>
   </section>
 </div>
 
@@ -321,6 +337,9 @@ const TYPES = [
 ];
 const DEFAULTS = {name:'', terme:'', unit:'gl', delay:'2h', tJeun:95, tPost1:140, tPost2:120, tLow:60};
 const KEY = 'douceglycemie.v1';
+// Legal mention shown in onboarding, profile and printed logbook.
+const LEGAL = "<b>Douce Glycémie n'est pas un dispositif médical.</b> C'est un carnet personnel : les objectifs sont ceux fixés par votre équipe soignante. Les couleurs et les conseils sont des informations générales, jamais une consigne de traitement. En cas de doute ou de malaise, appelez votre équipe soignante ou le 15.";
+document.querySelectorAll('[data-legal]').forEach(n=>n.innerHTML=LEGAL);
 
 /* ---------- state ---------- */
 let db = load();
@@ -431,6 +450,7 @@ function renderHome(){
   $('week').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{ui.day=b.dataset.day; renderHome();});
 
   $('advice').textContent = advice();
+  renderChecklist();
   renderTimer();
   renderBackupReminder();
   renderInstall();
@@ -446,9 +466,33 @@ function renderHome(){
   $('homeCard').innerHTML = ui.mode==='jour' ? dayCard() : listCard();
   const pb=$('homeCard').querySelector('.plus'); if(pb) pb.onclick=()=>openAdd(ui.type);
   $('homeCard').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delEntry(b.dataset.del));
+  // Tapping a row opens it for editing (the ✕ button keeps deleting).
+  $('homeCard').querySelectorAll('[data-edit]').forEach(r=>{
+    r.onclick=ev=>{ if(!ev.target.closest('.del')) editEntry(r.dataset.edit); };
+    r.onkeydown=ev=>{ if(ev.key==='Enter' && ev.target===r) editEntry(r.dataset.edit); };
+  });
   const sa2=$('homeCard').querySelector('[data-go-carnet]'); if(sa2) sa2.onclick=()=>go('carnet');
 }
 function rank(s){ return {na:0,ok:0,warn:1,high:2,low:3}[s.k]; }
+function editEntry(id){ const e=db.entries.find(x=>x.id===id); if(e) openAdd(e.type, null, e); }
+
+/* ---------- today's checklist (the 4 expected measurements) ---------- */
+function renderChecklist(){
+  const slot=$('checkSlot'); if(!slot) return;
+  const today=ymd(new Date());
+  if(ui.day!==today){ slot.innerHTML=''; return; }
+  const es=ofDay(today,'gly'); let done=0;
+  const items=CARNET_COLS.map(id=>{
+    const m=mom(id), e=es.filter(x=>x.moment===id).pop(); // latest reading for that moment
+    const lbl=m.label.replace('Après ','Après<br>');
+    if(!e) return `<button class="ck" data-ck="${id}" aria-label="${m.label} : à faire"><span class="o todo"></span><span class="l">${lbl}</span></button>`;
+    done++; const s=status(e);
+    return `<button class="ck" data-ck-edit="${e.id}" aria-label="${m.label} : ${fmt(e.value)} ${unitLbl()}, ${esc(s.t)}"><span class="o" style="background:${s.bg};color:${s.tc}">✓ ${fmt(e.value)}</span><span class="l">${lbl}</span></button>`;
+  }).join('');
+  slot.innerHTML=`<div class="today"><div class="th"><b>Aujourd'hui</b><span>${done}/4</span></div><div class="items">${items}</div></div>`;
+  slot.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>openAdd('gly', b.dataset.ck));
+  slot.querySelectorAll('[data-ck-edit]').forEach(b=>b.onclick=()=>editEntry(b.dataset.ckEdit));
+}
 
 function advice(){
   const today=ymd(new Date()); const es=ofDay(today,'gly');
@@ -456,12 +500,13 @@ function advice(){
   const h=new Date().getHours();
   if(!gly().length) return 'Ajoutez votre première glycémie avec le bouton +.';
   const recent = last && (Date.now()-new Date(last.ts).getTime()) < 2*3600000;
-  if(recent && status(last).k==='low') return 'Glycémie basse : suivez la consigne de votre équipe soignante et recontrôlez. En cas de malaise, appelez le 15.';
+  if(recent && status(last).k==='low') return 'Glycémie basse : suivez la conduite à tenir donnée par votre équipe soignante. En cas de malaise, appelez le 15.';
   if(!es.some(e=>e.moment==='jeun') && h>=5 && h<11) return 'Pensez à votre glycémie à jeun, avant le petit-déjeuner.';
-  if(recent && status(last).k==='high') return 'Un peu de marche 10 à 15 minutes après le repas aide à faire baisser la glycémie.';
+  if(recent && status(last).k==='high') return 'Valeur au-dessus de l\'objectif : notez ce que vous avez mangé et parlez-en à votre équipe soignante si cela se répète.';
   const week=judged(gly()).filter(e=>(Date.now()-new Date(e.ts))/86400000<7);
   if(week.length>=5){ const ok=week.filter(e=>status(e).k==='ok').length/week.length; if(ok>=.8) return 'Belle semaine : '+Math.round(ok*100)+' % de vos mesures dans les objectifs.'; }
-  const tips=['Des féculents à chaque repas, en quantité modérée, aident à garder une glycémie stable.','Une collation l\'après-midi évite les grosses faims au dîner.','Les légumes en début de repas ralentissent la montée du sucre.','Notez ce que vous avez mangé quand une valeur est haute : ça aide pour la consultation.','Boire de l\'eau plutôt que des jus de fruits, même 100 % pur jus.'];
+  // General, educational information only: never a treatment or diet instruction.
+  const tips=['La répartition des féculents sur la journée se décide avec votre équipe soignante ou votre diététicien.','Les collations font partie du plan de certaines futures mamans : parlez-en à votre équipe.','En général, les fibres des légumes ralentissent la montée du sucre après le repas.','Notez ce que vous avez mangé quand une valeur est haute : ça aide pour la consultation.','Les jus de fruits, même 100 % pur jus, font monter la glycémie rapidement.','Une activité physique adaptée à la grossesse aide souvent l\'équilibre : demandez à votre équipe ce qui vous convient.'];
   return tips[new Date().getDate()%tips.length];
 }
 
@@ -528,15 +573,15 @@ function listCard(){
   if(!es.length) return h+`<div class="empty">Rien de noté ce jour-là.</div>`;
   if(ui.type!=='gly') return h+es.map(rowOther).join('');
   h+=`<div class="cols"><span>${t.label}</span><span>Heure</span></div>`;
-  return h+es.map(e=>{ const s=status(e); return `<div class="row"><span class="bar" style="background:${s.c}"></span>
+  return h+es.map(e=>{ const s=status(e); return `<div class="row" data-edit="${e.id}" role="button" tabindex="0" aria-label="Modifier"><span class="bar" style="background:${s.c}"></span>
     <div><div class="val">${fmt(e.value)}<small>${unitLbl()}</small></div><div class="mom">${mom(e.moment).label}${e.note?' · '+esc(e.note):''}</div></div>
     <span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`; }).join('');
 }
 function rowOther(e){
   const what = e.type==='insu' ? `${num(e.amount)} U${e.note?' · '+esc(e.note):''}` : e.type==='acti' ? `${num(e.amount)} min${e.note?' · '+esc(e.note):''}` : esc(e.note||'Repas');
-  return `<div class="row"><span class="bar" style="background:#c9cbf7"></span><div><div class="val" style="font-size:16px">${what}</div></div><span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`;
+  return `<div class="row" data-edit="${e.id}" role="button" tabindex="0" aria-label="Modifier"><span class="bar" style="background:#c9cbf7"></span><div><div class="val" style="font-size:16px">${what}</div></div><span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`;
 }
-function delEntry(id){ const e=db.entries.find(x=>x.id===id); const w={gly:'cette glycémie',repas:'ce repas',insu:'cette injection',acti:'cette activité'}[e?.type]||'cet élément'; if(!confirm('Supprimer '+w+' ?')) return; db.entries=db.entries.filter(e=>e.id!==id); save(); render(); toast('Supprimé'); }
+function delEntry(id){ const e=db.entries.find(x=>x.id===id); const w={gly:'cette glycémie',repas:'ce repas',insu:'cette injection',acti:'cette activité'}[e?.type]||'cet élément'; if(!confirm('Supprimer '+w+' ?')) return false; db.entries=db.entries.filter(e=>e.id!==id); save(); render(); toast('Supprimé'); return true; }
 
 /* ---------- carnet ---------- */
 const CARNET_COLS=['jeun','pdj','dej','din'];
@@ -556,10 +601,11 @@ function renderCarnet(){
     CARNET_COLS.forEach(c=>{ const m=es.filter(e=>e.moment===c); h+='<td>'+(m.map(cell).join('<br>')||'<span style="color:#ccc">–</span>')+'</td>'; });
     const o=es.filter(e=>!CARNET_COLS.includes(e.moment)); h+='<td>'+(o.map(cell).join('<br>')||'<span style="color:#ccc">–</span>')+'</td></tr>';
   });
-  h+=`</tbody></table><p class="hint">${ui.carnet&&all.length>withData.length?`<b>${withData.length} jours affichés sur ${all.length}.</b> Touchez « Tout » pour voir l'historique complet.<br>`:''}Valeurs en ${unitLbl()}. Vert : dans l'objectif · orange (↑) : un peu haut, moins de ${fmt(15)} au-dessus · rouge (↑↑) : haut · bleu (↓) : bas · gris : sans objectif.<br>Objectifs : à jeun &lt; ${fmt(S().tJeun)}, ${dl()} après repas &lt; ${fmt(target('dej'))}.</p>`;
+  h+=`</tbody></table><p class="hint">${ui.carnet&&all.length>withData.length?`<b>${withData.length} jours affichés sur ${all.length}.</b> Touchez « Tout » pour voir l'historique complet.<br>`:''}Valeurs en ${unitLbl()}. Vert : dans l'objectif · orange (↑) : un peu haut, moins de ${fmt(15)} au-dessus · rouge (↑↑) : haut · bleu (↓) : bas · gris : sans objectif.<br>Objectifs : à jeun &lt; ${fmt(S().tJeun)}, ${dl()} après le début du repas &lt; ${fmt(target('dej'))}.<span class="no-print"><br>Touchez une valeur pour la modifier.</span></p>`;
   $('carnet').innerHTML=h;
+  $('carnet').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEntry(b.dataset.edit));
 }
-function cell(e){ const s=status(e); const mark={warn:' ↑',high:' ↑↑',low:' ↓'}[s.k]||''; return `<span class="cell ${mark?'out':''}" style="background:${s.bg};color:${s.tc}" title="${hm(e.ts)}">${fmt(e.value)}${mark}</span>`; }
+function cell(e){ const s=status(e); const mark={warn:' ↑',high:' ↑↑',low:' ↓'}[s.k]||''; return `<button class="cell ${mark?'out':''}" data-edit="${e.id}" style="background:${s.bg};color:${s.tc}" title="${hm(e.ts)}" aria-label="Modifier ${fmt(e.value)} (${hm(e.ts)})">${fmt(e.value)}${mark}</button>`; }
 $('cRange').querySelectorAll('button').forEach(b=>b.onclick=()=>{ ui.carnet=+b.dataset.d; $('cRange').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); renderCarnet(); });
 $('printBtn').onclick=()=>window.print();
 $('csvBtn').onclick=()=>{
@@ -611,7 +657,7 @@ function renderProfil(){
     <label class="f">Date prévue d'accouchement (terme)</label><input class="inp" id="pTerme" type="date" value="${esc(s.terme)}">
     <label class="f">Unité</label>
     <div class="chips" id="pUnit"><button class="chip" data-v="gl">g/L</button><button class="chip" data-v="mg">mg/dL</button></div>
-    <label class="f">Mesure après les repas</label>
+    <label class="f">Mesure après le début des repas</label>
     <div class="chips" id="pDelay"><button class="chip" data-v="1h">1 h après</button><button class="chip" data-v="2h">2 h après</button></div>
     <label class="f" id="pObjLbl"></label>
     <div class="grid2">
@@ -619,7 +665,7 @@ function renderProfil(){
       <div><div class="hint" id="pPostLbl"></div><input class="inp" id="pPost" inputmode="decimal"></div>
       <div><div class="hint">Alerte glycémie basse &lt;</div><input class="inp" id="pLow" inputmode="decimal"></div>
     </div>
-    <p class="hint">Valeurs par défaut : recommandations françaises pour le diabète gestationnel (à jeun &lt; 0,95 g/L, 1 h après repas &lt; 1,40 g/L, 2 h après repas &lt; 1,20 g/L). Votre médecin peut fixer d'autres objectifs.</p>
+    <p class="hint">Valeurs par défaut : recommandations françaises pour le diabète gestationnel (à jeun &lt; 0,95 g/L, 1 h après repas &lt; 1,40 g/L, 2 h après repas &lt; 1,20 g/L ; le délai se compte à partir du début du repas). Votre médecin peut fixer d'autres objectifs.</p>
     <button class="btn primary" id="pSave" style="width:100%;margin-top:10px">Enregistrer</button>`;
   const postKey=()=>dr.delay==='1h'?'tPost1':'tPost2';
   const readFields=()=>{ // parse what is typed, in the unit currently shown
@@ -688,51 +734,65 @@ $('restoreInp').onchange=async e=>{
 $('resetBtn').onclick=()=>{ if(!confirm('Avez-vous fait une sauvegarde ? Sinon, annulez et touchez « Sauvegarder » d\'abord.')) return; if(confirm('Effacer toutes les mesures et réglages ? Cette action est définitive.')){ db={settings:{...DEFAULTS},entries:[],onboarded:false}; save(); ui.ob=0; go('onboard'); } };
 
 /* ---------- add sheet ---------- */
-function openAdd(type, presetMoment){
-  type=type||ui.type||'gly';
+// With `edit` (an existing entry) the sheet is pre-filled and saves in place; the type is then locked.
+function openAdd(type, presetMoment, edit){
+  type=edit ? edit.type : (type||ui.type||'gly');
   const now=new Date(); const isToday=ui.day===ymd(now);
-  const dateVal=ui.day, timeVal=isToday? hm(now.toISOString()) : '12:00';
+  const dateVal=edit ? edit.ts.slice(0,10) : ui.day, timeVal=edit ? edit.ts.slice(11,16) : isToday? hm(now.toISOString()) : '12:00';
   const h=now.getHours();
   // Only pre-select "À jeun" early in the morning if not measured yet; otherwise she must pick (wrong moment = wrong target).
-  const guess = isToday && h>=4 && h<10 && !ofDay(ui.day,'gly').some(e=>e.moment==='jeun') ? 'jeun' : null;
-  let state={type, moment:presetMoment||guess};
+  const guess = !edit && isToday && h>=4 && h<10 && !ofDay(ui.day,'gly').some(e=>e.moment==='jeun') ? 'jeun' : null;
+  let state={type, moment:edit ? edit.moment : presetMoment||guess};
   const draw=()=>{
     const t=state.type;
-    $('sheet').innerHTML=`<div class="grab"></div><h2>Ajouter</h2>
-      <div class="chips" id="aType" style="margin-top:10px">${TYPES.map(x=>`<button class="chip ${x.id===t?'on':''}" data-v="${x.id}">${x.label}</button>`).join('')}</div>
+    $('sheet').innerHTML=`<div class="grab"></div><h2>${edit?'Modifier':'Ajouter'}</h2>
+      ${edit?`<div class="sub">${TYPES.find(x=>x.id===t).label}</div>`:`<div class="chips" id="aType" style="margin-top:10px">${TYPES.map(x=>`<button class="chip ${x.id===t?'on':''}" data-v="${x.id}">${x.label}</button>`).join('')}</div>`}
       ${t==='gly'?`
-        <div class="valwrap"><input class="valinp" id="aVal" inputmode="decimal" placeholder="${S().unit==='gl'?'0,92':'92'}" autocomplete="off"><div class="sub">${unitLbl()}</div><div class="preview" id="aPrev"></div></div>
+        <div class="valwrap"><input class="valinp" id="aVal" inputmode="decimal" placeholder="${S().unit==='gl'?'0,92':'92'}" autocomplete="off" value="${edit?fmt(edit.value):''}"><div class="sub">${unitLbl()}</div><div class="preview" id="aPrev"></div></div>
         <label class="f">Moment</label><div class="chips" id="aMom">${MOMENTS.map(m=>`<button class="chip ${m.id===state.moment?'on':''}" data-v="${m.id}">${m.label}</button>`).join('')}</div>`
       : t==='repas' ? `<label class="f">Qu'avez-vous mangé ?</label>`
-      : `<label class="f">${t==='insu'?'Unités d\'insuline':'Durée (minutes)'}</label><input class="inp" id="aAmt" inputmode="decimal" placeholder="${t==='insu'?'6':'20'}">`}
-      <div class="grid2" style="margin-top:6px"><div><label class="f">Jour</label><input class="inp" type="date" id="aDate" value="${dateVal}" max="${ymd(now)}"></div><div><label class="f">Heure</label><input class="inp" type="time" id="aTime" value="${timeVal}"></div></div>
-      <label class="f">${t==='repas'?'Description':'Note (facultatif)'}</label><input class="inp" id="aNote" placeholder="${t==='gly'?'ex : repas au restaurant':t==='repas'?'ex : pâtes, salade, yaourt':t==='insu'?'ex : rapide, avant dîner':'ex : marche'}">
-      <div class="actions"><button class="btn ghost" id="aCancel">Annuler</button><button class="btn primary" id="aOk">Enregistrer</button></div>`;
-    $('aType').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{state.type=c.dataset.v; draw();});
+      : `<label class="f">${t==='insu'?'Unités d\'insuline':'Durée (minutes)'}</label><input class="inp" id="aAmt" inputmode="decimal" placeholder="${t==='insu'?'6':'20'}" value="${edit&&edit.amount!=null?esc(String(edit.amount).replace('.',',')):''}">`}
+      <div class="grid2" style="margin-top:6px"><div><label class="f">Jour</label><input class="inp" type="date" id="aDate" value="${dateVal}" max="${ymd(now)}"></div><div><label class="f">${t==='repas'?'Heure du début du repas':'Heure'}</label><input class="inp" type="time" id="aTime" value="${timeVal}"></div></div>
+      <label class="f">${t==='repas'?'Description':'Note (facultatif)'}</label><input class="inp" id="aNote" placeholder="${t==='gly'?'ex : repas au restaurant':t==='repas'?'ex : pâtes, salade, yaourt':t==='insu'?'ex : rapide, avant dîner':'ex : marche'}" value="${edit?esc(edit.note):''}">
+      <div class="actions"><button class="btn ghost" id="aCancel">Annuler</button><button class="btn primary" id="aOk">Enregistrer</button></div>
+      ${edit?'<button class="btn ghost" id="aDel" style="width:100%;color:var(--high)">Supprimer</button>':''}`;
+    if(edit) $('aDel').onclick=()=>{ if(delEntry(edit.id)) closeSheet(); };
+    else $('aType').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{state.type=c.dataset.v; draw();});
     if(t==='gly'){
       $('aMom').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ state.moment=c.dataset.v; $('aMom').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); prev(); });
       const prev=()=>{ const v=toMg($('aVal').value); const p=$('aPrev'); if(isNaN(v)||v<=0){p.textContent='';return;} const s=status({value:v,moment:state.moment}); p.textContent=s.t; p.style.color=s.c; };
       $('aVal').oninput=prev;
-      setTimeout(()=>$('aVal').focus(),250);
+      if(edit) prev(); else setTimeout(()=>$('aVal').focus(),250);
     }
     $('aCancel').onclick=closeSheet;
     $('aOk').onclick=()=>{
       const d=$('aDate').value||dateVal, tm=$('aTime').value||'12:00';
       const local=d+'T'+tm;
       if(new Date(local).getTime() > Date.now()+5*60000) return toast('La date et l\'heure ne peuvent pas être dans le futur');
-      const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:t, ts:local, note:$('aNote').value.trim()};
+      const e=edit ? {...edit, ts:local, note:$('aNote').value.trim()}
+        : {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), type:t, ts:local, note:$('aNote').value.trim()};
       if(t==='gly'){ const v=toMg($('aVal').value);
         if(isNaN(v)||v<20||v>600){ toast(S().unit==='gl'?'Valeur entre 0,20 et 6,00 g/L':'Valeur entre 20 et 600 mg/dL'); return; }
         if(!state.moment) return toast('Choisissez le moment de la mesure');
         e.value=v; e.moment=state.moment; }
       else if(t!=='repas'){ const a=parseFloat(String($('aAmt').value).replace(',','.')); if(isNaN(a)||a<=0){ toast('Indiquez une quantité'); return; } e.amount=a; }
       else if(!e.note){ toast('Décrivez le repas'); return; }
+      const done=()=>{ if(t==='gly'){ const s=status(e); toast(s.k==='ok'?'Enregistré · dans l\'objectif ✓':s.k==='low'?'Enregistré · glycémie basse':'Enregistré · '+s.t.toLowerCase()); } else toast('Enregistré'); };
+      if(edit){
+        // Save in place (same id). Editing never starts or clears the meal timer: only creation does.
+        const i=db.entries.findIndex(x=>x.id===edit.id);
+        if(i<0){ closeSheet(); render(); return toast('Cet élément n\'existe plus'); }
+        const before=db.entries[i]; db.entries[i]=e;
+        if(!save()){ db.entries[i]=before; return; }
+        if(ui.screen==='home') ui.day=d;
+        closeSheet(); render(); done(); return;
+      }
       db.entries.push(e);
       if(t==='repas') maybeTimerFromMeal(e);
       if(t==='gly' && db.timer && e.moment===db.timer.meal && new Date(e.ts) >= new Date(db.timer.start)) db.timer=null;
       if(!save()) return;
       ui.day=d; ui.type=t; closeSheet(); if(ui.screen!=='home') go('home'); else render();
-      if(t==='gly'){ const s=status(e); toast(s.k==='ok'?'Enregistré · dans l\'objectif ✓':s.k==='low'?'Enregistré · glycémie basse':'Enregistré · '+s.t.toLowerCase()); } else toast('Enregistré');
+      done();
     };
   };
   draw();
@@ -760,11 +820,11 @@ function renderOnboard(){
     ()=>`<div class="ob"><div class="bell">🎯</div><h1>Vos objectifs</h1><p>Par défaut, les objectifs français du diabète gestationnel. Si votre médecin vous a donné d'autres valeurs, vous pourrez les changer dans le profil.</p>
       <div class="stack">
         <div class="notif"><div class="e">☀️</div><div><b>À jeun : moins de 0,95 g/L</b><span>Avant le petit-déjeuner</span></div></div>
-        <div class="notif"><div class="e">🍽️</div><div><b>2 h après repas : moins de 1,20 g/L</b><span>Après petit-déj, déjeuner et dîner</span></div></div>
+        <div class="notif"><div class="e">🍽️</div><div><b>2 h après repas : moins de 1,20 g/L</b><span>Compté à partir du début du repas</span></div></div>
       </div>
-      <label class="f">Vous mesurez après les repas…</label>
+      <label class="f">Vous mesurez après le début des repas…</label>
       <div class="chips" id="oDelay"><button class="chip ${S().delay==='2h'?'on':''}" data-v="2h">2 h après</button><button class="chip ${S().delay==='1h'?'on':''}" data-v="1h">1 h après (objectif 1,40)</button></div>
-      <div class="note">Cette application aide à tenir votre carnet. Elle ne remplace pas l'avis de votre équipe médicale. Vos données restent sur ce téléphone.</div><div class="grow"></div></div>`
+      <div class="note">${LEGAL}<br><br>Vos données restent sur ce téléphone.</div><div class="grow"></div></div>`
   ];
   const i=ui.ob;
   $('s-onboard').innerHTML=steps[i]()+`<div class="dots">${steps.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
@@ -779,7 +839,7 @@ function renderOnboard(){
   if($('obBack')) $('obBack').onclick=()=>{ ui.ob--; renderOnboard(); };
 }
 
-/* ---------- meal timer (measure 1 h / 2 h after the meal) ---------- */
+/* ---------- meal timer (measure 1 h / 2 h after the START of the meal, as French guidance states) ---------- */
 const MEALS={pdj:'petit-déjeuner',dej:'déjeuner',din:'dîner'};
 function mealFromHour(h){ return h>=4 && h<11 ? 'pdj' : h>=11 && h<15 ? 'dej' : h>=18 || h<4 ? 'din' : null; } // 15-18 h = snack, no timer
 function buttonMeal(h){ return mealFromHour(h) || (h<17 ? 'dej' : 'din'); }
@@ -808,8 +868,8 @@ function renderTimer(){
   const t=db.timer;
   if(!t){
     const m=buttonMeal(new Date().getHours());
-    slot.innerHTML=`<button class="start-meal" id="tStart"><span class="e">🍽️</span><span><b>Je viens de finir mon ${MEALS[m]}</b><span>Lance un minuteur de ${dl()} jusqu'à la mesure</span></span></button>`;
-    $('tStart').onclick=()=>startTimer(m);
+    slot.innerHTML=`<button class="start-meal" id="tStart"><span class="e">🍽️</span><span><b>Je commence mon ${MEALS[m]}</b><span>Mesure à faire ${dl()} après le début du repas</span></span></button>`;
+    $('tStart').onclick=()=>{ startTimer(m); renderTimer(); }; // show the countdown right away
     return;
   }
   const now=Date.now(), st=new Date(t.start).getTime(), du=new Date(t.due).getTime();
@@ -821,7 +881,7 @@ function renderTimer(){
   slot.innerHTML=`<div class="timer ${due?'due':''}">
     <div class="ring"><svg width="58" height="58"><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#ffffff55':'#eeeefa'}" stroke-width="5"/><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#fff':'var(--violet)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${lbl}</b></div>
     <div class="tx"><b>${due ? (late?'Mesure en retard':'C’est l’heure de mesurer') : 'Mesure à '+hm(t.due)}</b>
-      <span>${dl()} après le ${MEALS[t.meal]} (fini à ${hm(t.start)})${late?' · notez quand même la valeur':due?'':'. L\'app ne peut pas sonner si elle est fermée : ajoutez le rappel à l\'agenda.'}</span>
+      <span>${dl()} après le début du ${MEALS[t.meal]} (commencé à ${hm(t.start)})${late?' · notez quand même la valeur':due?'':'. L\'app ne peut pas sonner si elle est fermée : ajoutez le rappel à l\'agenda.'}</span>
       <div class="acts">${due?'<button id="tMeasure">Saisir ma glycémie</button>':'<button id="tCal">Rappel dans l’agenda</button>'}<button class="lite" id="tCancel">Annuler</button></div>
     </div></div>`;
   if($('tMeasure')) $('tMeasure').onclick=()=>openAdd('gly', t.meal);
@@ -832,7 +892,7 @@ function calendarReminder(t){
   const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   const due=new Date(t.due), end=new Date(due.getTime()+10*60000);
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Douce Glycemie//FR','BEGIN:VEVENT','UID:'+Date.now()+'@douce-glycemie','DTSTAMP:'+z(new Date()),'DTSTART:'+z(due),'DTEND:'+z(end),
-    'SUMMARY:Glycémie '+dl()+' après le '+MEALS[t.meal],'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Mesurer la glycémie','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    'SUMMARY:Glycémie '+dl()+' après le début du '+MEALS[t.meal],'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Mesurer la glycémie','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   shareFile('rappel-glycemie.ics', ics, 'text/calendar');
 }
 let notifTimer=null;
@@ -844,7 +904,7 @@ function armNotification(){
   const fire=()=>{
     if(!db.timer || db.timer.notified) return;
     db.timer.notified=true; save(); renderTimer();
-    const body='Mesurez votre glycémie '+dl()+' après le '+MEALS[db.timer.meal]+'.';
+    const body='Mesurez votre glycémie '+dl()+' après le début du '+MEALS[db.timer.meal]+'.';
     if('vibrate' in navigator) navigator.vibrate([200,100,200]);
     if('Notification' in window && Notification.permission==='granted'){
       navigator.serviceWorker?.getRegistration().then(r=> r ? r.showNotification('Douce Glycémie',{body,icon:'icon-180.png',tag:'gly-timer'}) : new Notification('Douce Glycémie',{body}));
