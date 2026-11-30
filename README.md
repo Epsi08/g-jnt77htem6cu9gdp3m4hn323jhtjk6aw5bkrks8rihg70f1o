@@ -10,4 +10,10 @@ Inspired by the visual style of a Dribbble concept; content and targets adapted 
 - Logbook PDF: "Envoyer le PDF" builds a real PDF file and opens the share sheet. Uses jsPDF 2.5.1 and jsPDF-AutoTable 3.8.2 (both MIT), vendored in `vendor/` and loaded only on demand.
 - "Guide repas": general meal information with links to public French sources.
 - Data stays in the browser (localStorage; meal photos in IndexedDB). JSON backup/restore in Profile, photos optional.
+- Meal timer can be started late ("il y a 5 / 10 / 15 / 20 min"); the home screen shows the time since the last meal (up to 6 h).
+- Recurring calendar reminders (Profile): one `.ics` with daily events in local time (TZID + VTIMEZONE; floating time in zones with other daylight-saving rules than Europe/Paris), until due date + 2 weeks or 90 days.
+- Display preferences (Profile): soft colours without red (on by default; print and PDF keep the standard palette), "Au réveil" instead of "À jeun", larger text, dark mode (auto / light / dark).
+- Glucose readings accept optional context tags and a photo of the meter screen. Stats list the meals of the last 14 days next to the reading taken after them (descriptive only).
+- Logbook period: 7 / 14 / 30 days or everything, for screen, print and PDF; the PDF starts with a one-line summary.
+- After the due date: a card about the postnatal glucose check (CNGOF 2010) and an "archive" backup.
 - Run locally: `python3 -m http.server 8765` then open http://localhost:8765

@@ -12,23 +12,53 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script>
+// Theme before the first paint (same rules as applyPrefs() below).
+try{var p=(JSON.parse(localStorage.getItem('douceglycemie.v1'))||{}).settings||{},r=document.documentElement;
+r.dataset.theme=p.theme==='dark'||(p.theme!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+r.dataset.soft=p.soft===false?'0':'1'; r.dataset.big=p.big===true?'1':'0';}catch(e){}
+</script>
 <style>
 @font-face{font-family:Urbanist;font-style:normal;font-weight:300 700;font-display:swap;src:url(urbanist.woff2) format('woff2')}
+/* Colours are variables so that dark mode, soft colours and print only swap this block.
+   -tc = text on the -bg tint; the bare name is the accent (bars, dots, strokes). */
 :root{
-  --ink:#1d1d2b; --muted:#6b6b82; --line:#ececf4; --card:#ffffffcc; --card-solid:#fff;
-  --violet:#5f63d6; --violet-2:#7d81e6; --violet-soft:#eef0ff;
-  --ok:#2fb96b; --warn:#f0932b; --high:#e5484d; --low:#3b82f6;
-  --radius:22px;
+  --fs:1; --radius:22px;
+  --ink:#1d1d2b; --ink2:var(--ink2); --ink3:var(--ink3); --muted:#6b6b82; --on-ink:#fff; --line:#ececf4; --grab:#e2e2ec; --dash:#cfd0f5;
+  --bg:#f6f4fb; --g1:#d9f7ee; --g2:#e3e1ff; --g3:#ffe7dc; --card-solid:#fff; --glass:#ffffffa6; --surface2:var(--surface2);
+  --violet:#5458c9; --violet-2:#6468dc; --violet-tx:#5458c9; --violet-soft:#eef0ff; --teal:#2f7d73; --danger:#c93a3f;
+  --ban-bg:#fff4e5; --ban-bd:#f3d3a6; --ban-tx:#6b4a14;
+  --ok:#2fb96b; --ok-tc:#146c3a; --ok-bg:#dff6e8;
+  --warn:#f0932b; --warn-tc:#8a4a00; --warn-bg:#fdebd6;
+  --high:#e5484d; --high-tc:#a51d22; --high-bg:#fde0e0;
+  --low:#3b82f6; --low-tc:#1d4fb8; --low-bg:#e3edff;
+  --na:#9a9ab0; --na-tc:#4a4a5e; --na-bg:var(--surface2);
 }
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --ink:#f1f1f7; --ink2:#c6c6d6; --ink3:#d9d9e4; --muted:#a9a9bd; --on-ink:#14141c; --line:#30303f; --grab:#3d3d50; --dash:#4a4b80;
+  --bg:#14141c; --g1:#10302a; --g2:#22214c; --g3:#3a231b; --card-solid:#20202c; --glass:#ffffff14; --surface2:#2b2b3a;
+  --violet-tx:#b0b3ff; --violet-soft:#26264a; --teal:#7fd1c5; --danger:#ff8f93;
+  --ban-bg:#3a2c14; --ban-bd:#6b5222; --ban-tx:#f3d9a8;
+  --ok:#3fcf7f; --ok-tc:#86e5ae; --ok-bg:#143524;
+  --warn:#f5a54a; --warn-tc:#f8c98a; --warn-bg:#3f2b10;
+  --high:#f26a6e; --high-tc:#ffa9ac; --high-bg:#47191c;
+  --low:#5b9bff; --low-tc:#a6c8ff; --low-bg:#172d54;
+  --na:#8d8da3; --na-tc:#c6c6d6; --na-bg:#2b2b3a;
+}
+/* Soft colours: above-target values in mauve instead of orange/red. Low stays blue (safety signal). */
+:root[data-soft="1"]{--warn:#b79ad6; --warn-tc:#5f3d86; --warn-bg:#f1eaf8; --high:#8a63b8; --high-tc:#4d2876; --high-bg:#e4d6f2}
+:root[data-theme=dark][data-soft="1"]{--warn:#a488c9; --warn-tc:#d6c2f2; --warn-bg:#2e2440; --high:#b892e6; --high-tc:#e6d3ff; --high-bg:#3d2b5a}
+:root[data-big="1"]{--fs:1.15}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{
   font-family:Urbanist,system-ui,-apple-system,sans-serif;color:var(--ink);
-  background:#f6f4fb;
+  background:var(--bg);
   background-image:
-    radial-gradient(120% 60% at 0% 0%, #d9f7ee 0%, transparent 55%),
-    radial-gradient(90% 60% at 100% 0%, #e3e1ff 0%, transparent 60%),
-    radial-gradient(100% 60% at 100% 100%, #ffe7dc 0%, transparent 60%);
+    radial-gradient(120% 60% at 0% 0%, var(--g1) 0%, transparent 55%),
+    radial-gradient(90% 60% at 100% 0%, var(--g2) 0%, transparent 60%),
+    radial-gradient(100% 60% at 100% 100%, var(--g3) 0%, transparent 60%);
   background-attachment:fixed;
 }
 button,input,select,textarea{font:inherit;color:inherit}
@@ -40,210 +70,259 @@ button{cursor:pointer;border:0;background:none}
 
 /* header */
 .top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 16px}
-.hello small{display:block;color:var(--muted);font-size:14px}
-.hello b{font-size:22px;font-weight:600}
+.hello small{display:block;color:var(--muted);font-size:calc(14px*var(--fs))}
+.hello b{font-size:calc(22px*var(--fs));font-weight:600}
 .round{width:44px;height:44px;border-radius:50%;background:var(--card-solid);display:grid;place-items:center;box-shadow:0 4px 14px #7b7fe61a}
-.sa-chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:#5d5fc4;background:#fff9;border:1px solid #dcdcff;border-radius:99px;padding:4px 10px;margin-top:6px}
+.sa-chip{display:inline-flex;gap:6px;align-items:center;font-size:calc(13px*var(--fs));color:var(--violet-tx);background:var(--glass);border:1px solid var(--dash);border-radius:99px;padding:4px 10px;margin-top:6px}
 
 /* week strip */
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:18px}
-.day{border-radius:18px;padding:8px 0;text-align:center;background:#ffffff80;border:1.5px solid transparent;position:relative}
-.day .n{font-size:16px;font-weight:600}
-.day .w{font-size:11px;color:var(--muted)}
-.day.sel{background:#fff;border-color:var(--ink)}
+.day{border-radius:18px;padding:8px 0;text-align:center;background:var(--glass);border:1.5px solid transparent;position:relative}
+.day .n{font-size:calc(16px*var(--fs));font-weight:600}
+.day .w{font-size:calc(11px*var(--fs));color:var(--muted)}
+.day.sel{background:var(--card-solid);border-color:var(--ink)}
 .day .dot{position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%}
 
 /* advice */
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#5aa39a;background:#ffffffb0;border-radius:99px;padding:5px 11px}
-.advice{font-size:22px;line-height:1.2;font-weight:400;margin:10px 0 14px;letter-spacing:-.2px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:calc(13px*var(--fs));color:var(--teal);background:var(--glass);border-radius:99px;padding:5px 11px}
+.advice{font-size:calc(22px*var(--fs));line-height:1.2;font-weight:400;margin:10px 0 14px;letter-spacing:-.2px}
 
 /* pills */
 .pills{display:flex;gap:10px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
-.pill{flex:0 0 auto;height:52px;min-width:52px;border-radius:99px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px;color:var(--ink);box-shadow:0 4px 14px #7b7fe614}
+.pill{flex:0 0 auto;height:52px;min-width:52px;border-radius:99px;background:var(--card-solid);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px;color:var(--ink);box-shadow:0 4px 14px #7b7fe614}
 .pill .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
 .pill.on{background:linear-gradient(90deg,var(--violet),var(--violet-2));color:#fff;padding-right:18px}
 .pill.on .ic{background:#fff;color:var(--violet)}
-.pill .lbl{display:none;font-size:15px;font-weight:500}
+.pill .lbl{display:none;font-size:calc(15px*var(--fs));font-weight:500}
 .pill.on .lbl{display:inline}
 
 /* segmented */
-.seg{display:grid;grid-template-columns:1fr 1fr;background:#ffffff70;border-radius:16px 16px 0 0;padding:4px 4px 0}
-.seg button{padding:11px;border-radius:14px 14px 0 0;color:var(--muted);font-size:15px}
-.seg button.on{background:#fff;color:var(--ink);font-weight:500}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--glass);border-radius:16px 16px 0 0;padding:4px 4px 0}
+.seg button{padding:11px;border-radius:14px 14px 0 0;color:var(--muted);font-size:calc(15px*var(--fs))}
+.seg button.on{background:var(--card-solid);color:var(--ink);font-weight:500}
 .card{background:var(--card-solid);border-radius:var(--radius);padding:16px;box-shadow:0 6px 24px #6a6ad014}
 .seg + .card{border-top-left-radius:0}
 .seg.right-on + .card{border-top-left-radius:var(--radius);border-top-right-radius:0}
 
 .bg-head{display:flex;justify-content:space-between;align-items:flex-start}
-.bg-title{font-size:17px;font-weight:500}
-.plus{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:22px;line-height:1}
+.bg-title{font-size:calc(17px*var(--fs));font-weight:500}
+.plus{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:calc(22px*var(--fs));line-height:1}
 .big{display:flex;align-items:flex-end;gap:6px;margin:6px 0 2px}
-.big .v{font-size:46px;font-weight:600;line-height:1}
-.big .u{font-size:13px;color:var(--muted);margin-bottom:6px;line-height:1.2}
-.trend{font-size:13px;display:flex;align-items:center;gap:4px}
-.sub{color:var(--muted);font-size:13px}
-.empty{color:var(--muted);text-align:center;padding:26px 8px;font-size:15px}
+.big .v{font-size:calc(46px*var(--fs));font-weight:600;line-height:1}
+.big .u{font-size:calc(13px*var(--fs));color:var(--muted);margin-bottom:6px;line-height:1.2}
+.trend{font-size:calc(13px*var(--fs));display:flex;align-items:center;gap:4px}
+.sub{color:var(--muted);font-size:calc(13px*var(--fs))}
+.empty{color:var(--muted);text-align:center;padding:26px 8px;font-size:calc(15px*var(--fs))}
 
 /* chart */
 .chart{width:100%;height:190px;margin-top:10px;display:block}
-.chart text{font-family:Urbanist,sans-serif;font-size:10px;fill:#77778d}
+.chart text{font-family:Urbanist,sans-serif;font-size:calc(10px*var(--fs));fill:var(--muted)}
 
 /* report list */
 .rep-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.rep-head b{font-size:17px;font-weight:500}
-.link{color:var(--violet);font-size:14px}
-.cols{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#55556a;padding:6px 0;border-bottom:1px solid var(--line)}
+.rep-head b{font-size:calc(17px*var(--fs));font-weight:500}
+.link{color:var(--violet-tx);font-size:calc(14px*var(--fs))}
+.cols{display:flex;justify-content:space-between;font-size:calc(13px*var(--fs));font-weight:600;color:var(--ink2);padding:6px 0;border-bottom:1px solid var(--line)}
 .row{display:grid;grid-template-columns:6px 1fr auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row .bar{width:6px;height:34px;border-radius:4px}
-.row .val{font-size:20px;font-weight:500}
-.row .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px}
-.row .mom{font-size:12px;color:var(--muted)}
-.row .tm{font-size:14px;color:#55556a}
-.row .del{width:40px;height:40px;border-radius:50%;color:#77778d;display:grid;place-items:center}
+.row .val{font-size:calc(20px*var(--fs));font-weight:500}
+.row .val small{font-size:calc(12px*var(--fs));color:var(--muted);font-weight:400;margin-left:3px}
+.row .mom{font-size:calc(12px*var(--fs));color:var(--muted)}
+.row .tm{font-size:calc(14px*var(--fs));color:var(--ink2)}
+.row .del{width:40px;height:40px;border-radius:50%;color:var(--muted);display:grid;place-items:center}
 .row[data-edit]{cursor:pointer}
-.row[data-edit]:active{background:#f7f7fc}
+.row[data-edit]:active{background:var(--surface2)}
 .row > div{min-width:0}
 /* meal photos */
 .rc{display:flex;align-items:center;gap:10px;min-width:0}
-.ph{flex:0 0 44px;width:44px;height:44px;border-radius:12px;overflow:hidden;background:#f0f0f6;padding:0}
+.ph{flex:0 0 44px;width:44px;height:44px;border-radius:12px;overflow:hidden;background:var(--surface2);padding:0}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .photo-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 .photo-box .ph{flex-basis:64px;width:64px;height:64px}
-.pbtn{display:inline-flex;align-items:center;gap:6px;padding:11px 14px;border-radius:99px;background:#f3f3fa;font-size:14px;font-weight:600;cursor:pointer}
+.pbtn{display:inline-flex;align-items:center;gap:6px;padding:11px 14px;border-radius:99px;background:var(--surface2);font-size:calc(14px*var(--fs));font-weight:600;cursor:pointer}
 .viewer{position:fixed;inset:0;background:#14141ff2;z-index:70;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)}
 .viewer.show{display:flex}
 .viewer img{max-width:100%;max-height:100%;border-radius:14px;object-fit:contain}
-.viewer button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:44px;height:44px;border-radius:50%;background:#fff;font-size:18px;color:var(--ink)}
+.viewer button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:44px;height:44px;border-radius:50%;background:var(--card-solid);font-size:calc(18px*var(--fs));color:var(--ink)}
 /* guide */
 .advice-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.back{display:inline-flex;align-items:center;gap:4px;color:var(--violet);font-size:15px;font-weight:600;padding:8px 10px 8px 0}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--violet-tx);font-size:calc(15px*var(--fs));font-weight:600;padding:8px 10px 8px 0}
 .guide .card{margin-bottom:12px}
-.guide h2{font-size:17px;font-weight:600;margin:0 0 6px}
-.guide p{margin:0 0 8px;font-size:15px;line-height:1.5;color:#3d3d52}
+.guide h2{font-size:calc(17px*var(--fs));font-weight:600;margin:0 0 6px}
+.guide p{margin:0 0 8px;font-size:calc(15px*var(--fs));line-height:1.5;color:var(--ink3)}
 .guide p:last-child,.guide ul:last-child{margin-bottom:0}
-.guide ul{margin:0 0 8px;padding-left:20px;font-size:15px;line-height:1.5;color:#3d3d52}
+.guide ul{margin:0 0 8px;padding-left:20px;font-size:calc(15px*var(--fs));line-height:1.5;color:var(--ink3)}
 .guide li{margin-bottom:4px}
-.guide .meal{background:#f6f6fc;border-radius:14px;padding:10px 12px;margin-top:8px}
-.guide .meal b{display:block;font-size:14px;margin-bottom:2px}
-.guide .meal span{font-size:14.5px;line-height:1.45;color:#3d3d52}
-.guide .src a{color:var(--violet);word-break:break-word}
-.guide .src li{font-size:13.5px}
-.tag{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:600}
+.guide .meal{background:var(--surface2);border-radius:14px;padding:10px 12px;margin-top:8px}
+.guide .meal b{display:block;font-size:calc(14px*var(--fs));margin-bottom:2px}
+.guide .meal span{font-size:calc(14.5px*var(--fs));line-height:1.45;color:var(--ink3)}
+.guide .src a{color:var(--violet-tx);word-break:break-word}
+.guide .src li{font-size:calc(13.5px*var(--fs))}
+.tag{font-size:calc(11px*var(--fs));padding:3px 8px;border-radius:99px;font-weight:600}
 
 /* carnet */
-h1.page{font-size:28px;font-weight:600;margin:8px 0 4px;letter-spacing:-.3px}
-p.lead{color:var(--muted);margin:0 0 16px;font-size:15px}
-.tbl{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:13px}
-.tbl th{font-weight:600;color:#55556a;font-size:11.5px;text-align:center;padding:0 2px}
+h1.page{font-size:calc(28px*var(--fs));font-weight:600;margin:8px 0 4px;letter-spacing:-.3px}
+p.lead{color:var(--muted);margin:0 0 16px;font-size:calc(15px*var(--fs))}
+.tbl{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:calc(13px*var(--fs))}
+.tbl th{font-weight:600;color:var(--ink2);font-size:calc(11.5px*var(--fs));text-align:center;padding:0 2px}
 .tbl th:first-child{text-align:left}
-.tbl td{background:#fff;text-align:center;padding:9px 2px;font-weight:600}
-.tbl td:first-child{text-align:left;padding-left:12px;border-radius:12px 0 0 12px;font-weight:500;color:#55556a}
+.tbl td{background:var(--card-solid);text-align:center;padding:9px 2px;font-weight:600}
+.tbl td:first-child{text-align:left;padding-left:12px;border-radius:12px 0 0 12px;font-weight:500;color:var(--ink2)}
 .tbl td:last-child{border-radius:0 12px 12px 0}
 /* second line of a day: insulin, weight, blood pressure (plain record, no colour) */
-.tbl tr.xtra td{border-radius:12px;text-align:left;padding:6px 12px;font-weight:500;font-size:12px;line-height:1.4;color:#55556a;background:#ffffffb0}
+.tbl tr.xtra td{border-radius:12px;text-align:left;padding:6px 12px;font-weight:500;font-size:calc(12px*var(--fs));line-height:1.4;color:var(--ink2);background:var(--glass)}
 .cell{display:inline-block;min-width:38px;padding:3px 4px;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cell.out{font-weight:800}
 button.cell{font-weight:inherit;line-height:inherit;margin:1px 0}
-.banner{background:#fff4e5;border:1px solid #f3d3a6;border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.45;margin-bottom:14px;color:#6b4a14}
-.print-head,.print-foot{display:none}
+.banner{background:var(--ban-bg);border:1px solid var(--ban-bd);border-radius:18px;padding:12px 14px;font-size:calc(14px*var(--fs));line-height:1.45;margin-bottom:14px;color:var(--ban-tx)}
+.print-head,.print-foot,.print-only{display:none}
+.sum{font-size:calc(13.5px*var(--fs));font-weight:600;color:var(--ink2);margin:0 0 8px;line-height:1.4}
+.tblwrap{overflow-x:auto}
+.tbl .cell{white-space:nowrap}
+:root[data-big="1"] .tbl{--fs:1.07} /* six columns on a 375 px screen: the table grows a little less than the rest */
+.dash{color:var(--grab)}
 .actions{display:flex;gap:10px;margin:14px 0}
 .actions.wrap{flex-wrap:wrap}
 .actions.wrap .btn.primary{flex-basis:100%}
 .btn:disabled{opacity:.6}
-.btn{flex:1;padding:14px;border-radius:16px;background:#fff;font-weight:600;box-shadow:0 4px 14px #7b7fe614;text-align:center}
+.btn{flex:1;padding:14px;border-radius:16px;background:var(--card-solid);font-weight:600;box-shadow:0 4px 14px #7b7fe614;text-align:center}
 .btn.primary{background:linear-gradient(90deg,var(--violet),var(--violet-2));color:#fff}
 .btn.ghost{background:transparent;box-shadow:none;color:var(--muted);font-weight:500}
 
 /* stats */
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.kpi .k{font-size:34px;font-weight:600}
-.kpi .l{font-size:13px;color:var(--muted)}
+.kpi .k{font-size:calc(34px*var(--fs));font-weight:600}
+.kpi .l{font-size:calc(13px*var(--fs));color:var(--muted)}
 .mbar{margin:12px 0}
-.mbar .t{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
-.mbar .track{height:10px;border-radius:99px;background:#f0f0f6;overflow:hidden}
+.mbar .t{display:flex;justify-content:space-between;font-size:calc(14px*var(--fs));margin-bottom:6px}
+.mbar .track{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden}
 .mbar .fill{height:100%;border-radius:99px}
 .range{display:flex;gap:8px;margin-bottom:14px}
-.range button{padding:8px 14px;border-radius:99px;background:#ffffff90;font-size:14px}
-.range button.on{background:var(--ink);color:#fff}
+.range button{padding:8px 14px;border-radius:99px;background:var(--glass);font-size:calc(14px*var(--fs))}
+.range button.on{background:var(--ink);color:var(--on-ink)}
 
 /* forms */
-label.f{display:block;margin:14px 0 6px;font-size:14px;color:#55556a;font-weight:500}
-.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:16px}
+label.f{display:block;margin:14px 0 6px;font-size:calc(14px*var(--fs));color:var(--ink2);font-weight:500}
+.inp{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card-solid);font-size:calc(16px*var(--fs))}
 .inp:focus{outline:none;border-color:var(--violet)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{padding:9px 13px;border-radius:99px;background:#f3f3fa;font-size:14px}
-.chip.on{background:var(--ink);color:#fff}
-.hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
-.note{font-size:13px;color:#6b6b80;background:#ffffffa0;border-radius:14px;padding:12px 14px;line-height:1.45;margin-top:16px}
+.chip{padding:9px 13px;border-radius:99px;background:var(--surface2);font-size:calc(14px*var(--fs))}
+.chip.on{background:var(--ink);color:var(--on-ink)}
+.hint{font-size:calc(12.5px*var(--fs));color:var(--muted);margin-top:6px;line-height:1.4}
+.note{font-size:calc(13px*var(--fs));color:var(--muted);background:var(--glass);border-radius:14px;padding:12px 14px;line-height:1.45;margin-top:16px}
 
 /* sheet */
 .sheet-bg{position:fixed;inset:0;background:#1d1d2b55;opacity:0;pointer-events:none;transition:.2s;z-index:40}
-.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;transform:translate(-50%,105%);background:#fff;border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:41;max-height:92vh;overflow:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;transform:translate(-50%,105%);background:var(--card-solid);border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:41;max-height:92vh;overflow:auto}
 .open .sheet-bg{opacity:1;pointer-events:auto}
 .open .sheet{transform:translate(-50%,0)}
-.grab{width:40px;height:5px;border-radius:9px;background:#e2e2ec;margin:0 auto 12px}
-.sheet h2{margin:0 0 4px;font-size:22px;font-weight:600}
-.valinp{font-size:44px;font-weight:600;text-align:center;border:0;width:100%;padding:8px 0;background:transparent}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--grab);margin:0 auto 12px}
+.sheet h2{margin:0 0 4px;font-size:calc(22px*var(--fs));font-weight:600}
+.valinp{font-size:calc(44px*var(--fs));font-weight:600;text-align:center;border:0;width:100%;padding:8px 0;background:transparent}
 .valinp:focus{outline:none}
-.valwrap{background:#f6f6fc;border-radius:20px;padding:8px;text-align:center;margin-top:10px}
-.preview{font-size:14px;font-weight:600;min-height:20px;margin-top:2px}
+.valwrap{background:var(--surface2);border-radius:20px;padding:8px;text-align:center;margin-top:10px}
+.preview{font-size:calc(14px*var(--fs));font-weight:600;min-height:20px;margin-top:2px}
 
 /* meal timer */
-.timer{display:flex;align-items:center;gap:14px;background:#fff;border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;box-shadow:0 6px 24px #6a6ad014}
+.timer{display:flex;align-items:center;gap:14px;background:var(--card-solid);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;box-shadow:0 6px 24px #6a6ad014}
 .timer.due{background:linear-gradient(90deg,var(--violet),var(--violet-2));color:#fff}
 .timer .ring{flex:0 0 58px;height:58px;position:relative;display:grid;place-items:center}
 .timer .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.timer .ring b{font-size:13px;font-weight:700;position:relative}
+.timer .ring b{font-size:calc(13px*var(--fs));font-weight:700;position:relative}
 .timer .tx{flex:1;min-width:0}
-.timer .tx b{display:block;font-size:16px;font-weight:600}
-.timer .tx span{font-size:13px;color:var(--muted)}
+.timer .tx b{display:block;font-size:calc(16px*var(--fs));font-weight:600}
+.timer .tx span{font-size:calc(13px*var(--fs));color:var(--muted)}
 .timer.due .tx span{color:#ffffffd0}
 .timer .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.timer .acts button{font-size:14px;font-weight:600;padding:10px 14px;border-radius:99px;background:#f3f3fa}
+.timer .acts button{font-size:calc(14px*var(--fs));font-weight:600;padding:10px 14px;border-radius:99px;background:var(--surface2)}
 .timer.due .acts button{background:#fff;color:var(--violet)}
 .timer .acts button.lite{background:transparent;color:var(--muted);padding:10px 6px}
 .timer.due .acts button.lite{color:#ffffffd0;background:transparent}
-.start-meal{width:100%;display:flex;align-items:center;gap:12px;background:#ffffffb0;border:1.5px dashed #cfd0f5;border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;text-align:left}
-.start-meal .e{font-size:22px}
-.start-meal b{display:block;font-size:15px;font-weight:600}
-.start-meal span{font-size:13px;color:var(--muted)}
+.start-meal{width:100%;display:flex;align-items:center;gap:12px;background:var(--glass);border:1.5px dashed var(--dash);border-radius:var(--radius);padding:12px 16px;margin-bottom:8px;text-align:left}
+.start-meal .e{font-size:calc(22px*var(--fs))}
+.start-meal b{display:block;font-size:calc(15px*var(--fs));font-weight:600}
+.start-meal span{font-size:calc(13px*var(--fs));color:var(--muted)}
+/* meal already started: late start of the timer */
+.late{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px;padding-left:4px;font-size:calc(13px*var(--fs));color:var(--muted)}
+.late span{flex-basis:100%}
+.late button{flex:1;padding:10px 4px;border-radius:99px;background:var(--glass);border:1px solid var(--dash);font-size:calc(13px*var(--fs));font-weight:600;color:var(--ink2)}
+.lastmeal{font-size:calc(13px*var(--fs));color:var(--muted);margin:-6px 0 16px;padding-left:4px}
+/* post-partum card */
+.pp{background:var(--card-solid);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;box-shadow:0 6px 24px #6a6ad014}
+.pp b{font-size:calc(16px*var(--fs));font-weight:600}
+.pp p{margin:6px 0 10px;font-size:calc(14px*var(--fs));line-height:1.45;color:var(--ink2)}
+.pp .acts{display:flex;gap:8px;flex-wrap:wrap}
+.pp .acts button{font-size:calc(14px*var(--fs));font-weight:600;padding:10px 14px;border-radius:99px;background:var(--surface2)}
+.pp .acts button.lite{background:transparent;color:var(--muted);padding:10px 6px}
+/* quick tags on a reading */
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tags span{font-size:calc(11px*var(--fs));padding:2px 7px;border-radius:99px;background:var(--surface2);color:var(--ink2)}
+/* meals and their readings (stats) */
+.mrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.mrow:last-child{border-bottom:0}
+.mrow > div{min-width:0}
+.mrow .what{font-size:calc(15px*var(--fs));font-weight:500;overflow-wrap:anywhere}
+.mrow .when{font-size:calc(12px*var(--fs));color:var(--muted)}
+.mrow .res{text-align:right;font-size:calc(12px*var(--fs));color:var(--muted)}
+.mrow .res .cell{font-size:calc(15px*var(--fs));font-weight:700}
+/* calendar reminders (profile) */
+.rem{display:grid;grid-template-columns:1fr 124px;gap:10px;align-items:center;margin-top:8px}
+.rem .chip{text-align:left}
+.rem .inp{padding:10px}
+.rem .inp:disabled{opacity:.45}
 /* today's checklist */
-.today{background:#fff;border-radius:var(--radius);padding:12px 10px 8px;margin-bottom:16px;box-shadow:0 6px 24px #6a6ad014}
+.today{background:var(--card-solid);border-radius:var(--radius);padding:12px 10px 8px;margin-bottom:16px;box-shadow:0 6px 24px #6a6ad014}
 .today .th{display:flex;justify-content:space-between;align-items:center;padding:0 6px 8px}
-.today .th b{font-size:15px;font-weight:600}
-.today .th span{font-size:13px;font-weight:600;color:var(--muted)}
+.today .th b{font-size:calc(15px*var(--fs));font-weight:600}
+.today .th span{font-size:calc(13px*var(--fs));font-weight:600;color:var(--muted)}
 .today .items{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .ck{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0;border-radius:14px;min-width:0}
-.ck .o{height:28px;min-width:28px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:700;padding:0 8px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.ck .o.todo{width:28px;padding:0;border:1.5px dashed #b9bbe6}
-.ck .l{font-size:11px;color:var(--muted);line-height:1.15;text-align:center}
+.ck .o{height:28px;min-width:28px;border-radius:99px;display:grid;place-items:center;font-size:calc(13px*var(--fs));font-weight:700;padding:0 8px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ck .o.todo{width:28px;padding:0;border:1.5px dashed var(--dash)}
+.ck .l{font-size:calc(11px*var(--fs));color:var(--muted);line-height:1.15;text-align:center}
 /* nav */
-nav.tab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 36px);max-width:444px;background:#fff;border-radius:99px;display:flex;justify-content:space-around;align-items:center;padding:8px;box-shadow:0 10px 30px #5b5bb026;z-index:30}
-nav.tab button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#6b6b82}
+nav.tab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 36px);max-width:444px;background:var(--card-solid);border-radius:99px;display:flex;justify-content:space-around;align-items:center;padding:8px;box-shadow:0 10px 30px #5b5bb026;z-index:30}
+nav.tab button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
 nav.tab button.on{background:var(--violet);color:#fff}
-nav.tab button.add{background:var(--ink);color:#fff}
+nav.tab button.add{background:var(--ink);color:var(--on-ink)}
 
 /* onboarding */
 .ob{min-height:calc(100vh - 140px);display:flex;flex-direction:column}
-.ob .bell{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;margin:30px 0 18px;box-shadow:0 6px 18px #7b7fe61f}
-.ob h1{font-size:34px;font-weight:600;margin:0 0 10px;letter-spacing:-.5px;line-height:1.1}
-.ob p{color:#6b6b80;font-size:16px;line-height:1.45;margin:0}
+.ob .bell{width:56px;height:56px;border-radius:50%;background:var(--card-solid);display:grid;place-items:center;font-size:calc(26px*var(--fs));margin:30px 0 18px;box-shadow:0 6px 18px #7b7fe61f}
+.ob h1{font-size:calc(34px*var(--fs));font-weight:600;margin:0 0 10px;letter-spacing:-.5px;line-height:1.1}
+.ob p{color:var(--muted);font-size:calc(16px*var(--fs));line-height:1.45;margin:0}
 .ob .grow{flex:1}
 .stack{margin:26px 0;display:grid;gap:10px}
-.notif{background:#fff;border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px #6a6ad014}
-.notif .e{width:36px;height:36px;border-radius:50%;background:#f6f6fc;display:grid;place-items:center;font-size:18px}
-.notif b{font-size:14px;font-weight:600;display:block}
-.notif span{font-size:12px;color:var(--muted)}
+.notif{background:var(--card-solid);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px #6a6ad014}
+.notif .e{width:36px;height:36px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-size:calc(18px*var(--fs))}
+.notif b{font-size:calc(14px*var(--fs));font-weight:600;display:block}
+.notif span{font-size:calc(12px*var(--fs));color:var(--muted)}
 .dots{display:flex;gap:6px;justify-content:center;margin:16px 0}
-.dots i{width:7px;height:7px;border-radius:9px;background:#d6d6e6}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--grab)}
 .dots i.on{width:20px;background:var(--violet)}
 
-.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-150%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;transition:.3s;z-index:60}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-150%);background:var(--ink);color:var(--on-ink);padding:11px 18px;border-radius:99px;font-size:calc(14px*var(--fs));transition:.3s;z-index:60}
 .toast.show{transform:translate(-50%,0)}
 
 @media print{
+  /* Paper is always light, standard palette, normal text size. */
+  :root,:root[data-theme=dark],:root[data-soft="1"],:root[data-theme=dark][data-soft="1"]{
+  color-scheme:light; --fs:1;
+  --ink:#1d1d2b; --ink2:#55556a; --ink3:#3d3d52; --muted:#6b6b82; --on-ink:#fff; --line:#ececf4; --grab:#e2e2ec; --dash:#cfd0f5;
+  --bg:#f6f4fb; --g1:#d9f7ee; --g2:#e3e1ff; --g3:#ffe7dc; --card-solid:#fff; --glass:#ffffffa6; --surface2:#f3f3fa;
+  --violet:#5458c9; --violet-2:#6468dc; --violet-tx:#5458c9; --violet-soft:#eef0ff; --teal:#2f7d73; --danger:#c93a3f;
+  --ban-bg:#fff4e5; --ban-bd:#f3d3a6; --ban-tx:#6b4a14;
+  --ok:#2fb96b; --ok-tc:#146c3a; --ok-bg:#dff6e8;
+  --warn:#f0932b; --warn-tc:#8a4a00; --warn-bg:#fdebd6;
+  --high:#e5484d; --high-tc:#a51d22; --high-bg:#fde0e0;
+  --low:#3b82f6; --low-tc:#1d4fb8; --low-bg:#e3edff;
+  --na:#9a9ab0; --na-tc:#4a4a5e; --na-bg:#f0f0f6;
+  }
+  .scr-only{display:none!important}
+  .print-only{display:inline!important}
+  .tblwrap{overflow:visible}
   body{background:#fff}
   nav.tab,.actions,.no-print,.top,#sheetWrap,.toast,.viewer{display:none!important}
   .screen{display:none!important}
@@ -251,7 +330,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
   .tbl td{border:1px solid #ddd}
   .app{padding:0;max-width:none}
   .print-head{display:block;margin-bottom:8px}
-  .print-foot{display:block;font-size:11px;line-height:1.4;color:#555;border-top:1px solid #ddd;margin-top:10px;padding-top:6px}
+  .print-foot{display:block;font-size:calc(11px*var(--fs));line-height:1.4;color:#555;border-top:1px solid #ddd;margin-top:10px;padding-top:6px}
   .lead{display:none}
 }
 </style>
@@ -288,6 +367,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
 
     <div id="installSlot"></div>
     <div id="backupSlot"></div>
+    <div id="postSlot"></div>
     <div id="checkSlot"></div>
     <div id="timerSlot"></div>
     <div class="pills" id="pills"></div>
@@ -308,7 +388,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
       <button class="btn" id="printBtn">Imprimer</button>
       <button class="btn" id="csvBtn">Exporter CSV</button>
     </div>
-    <div class="range no-print" id="cRange"><button data-d="21" class="on">3 semaines</button><button data-d="0">Tout</button></div>
+    <div class="range no-print" id="cRange"><button data-d="7">7 j</button><button data-d="14" class="on">14 j</button><button data-d="30">30 j</button><button data-d="0">Tout</button></div>
     <div class="print-head" id="printHead"></div>
     <div id="carnet"></div>
     <div class="print-foot" data-legal></div>
@@ -331,6 +411,8 @@ nav.tab button.add{background:var(--ink);color:#fff}
     <h1 class="page">Profil & objectifs</h1>
     <p class="lead">Ajustez les objectifs selon les consignes de votre médecin.</p>
     <div class="card" id="profilForm"></div>
+    <div class="card" id="prefsForm" style="margin-top:14px"></div>
+    <div class="card" id="remForm" style="margin-top:14px"></div>
     <button class="btn" data-go="guide" style="width:100%;margin-top:14px">🥗 Guide repas</button>
     <div class="actions">
       <button class="btn" id="backupBtn">Sauvegarder</button>
@@ -384,8 +466,12 @@ nav.tab button.add{background:var(--ink);color:#fff}
     <div class="card"><h2>Les précautions de la grossesse</h2>
       <p>Comme pour toute grossesse, certains aliments sont à éviter : fromages au lait cru, charcuteries comme les rillettes et les pâtés, poissons crus ou fumés, coquillages crus, viandes crues ou peu cuites, œufs crus, produits à base de soja, alcool. Les listes complètes sont dans les liens ci-dessous.</p></div>
 
+    <div class="card"><h2>Après la naissance</h2>
+      <p>Le diabète gestationnel disparaît le plus souvent après l'accouchement. Les recommandations françaises (CNGOF, 2010) prévoient un contrôle de la glycémie lors de la consultation postnatale, puis avant une nouvelle grossesse et tous les 1 à 3 ans. Votre médecin ou votre sage-femme l'organise avec vous.</p></div>
+
     <div class="card src"><h2>Sources</h2>
       <ul>
+        <li>Collège National des Gynécologues et Obstétriciens Français, Recommandations pour la pratique clinique 2010, <a href="https://www.reseau-naissance.fr/medias/2016/12/20101210-rsn-reco-diabete-gestationnel.pdf" target="_blank" rel="noopener noreferrer">Le diabète gestationnel</a> (chapitre 13, pronostic maternel ultérieur)</li>
         <li>Assurance Maladie (ameli.fr), <a href="https://www.ameli.fr/assure/sante/devenir-parent/grossesse/difficultes-et-maladies-pendant-la-grossesse/diabete-gestationnel/traitement-suivi-femme-enceinte-bebe" target="_blank" rel="noopener noreferrer">Diabète gestationnel : diététique, activité physique, insuline et surveillance</a></li>
         <li>Fédération Française des Diabétiques, <a href="https://www.federationdesdiabetiques.org/information/diabete-gestationnel" target="_blank" rel="noopener noreferrer">Le diabète gestationnel</a></li>
         <li>Fédération Française des Diabétiques, plan alimentaire (diabète en général) : <a href="https://planalimentaire.federationdesdiabetiques.org/familles-aliment/les-feculents/" target="_blank" rel="noopener noreferrer">Les féculents</a> et <a href="https://planalimentaire.federationdesdiabetiques.org/familles-aliment/les-fruits-et-les-legumes/" target="_blank" rel="noopener noreferrer">Les fruits et les légumes</a></li>
@@ -411,7 +497,7 @@ nav.tab button.add{background:var(--ink);color:#fff}
   <div class="sheet" id="sheet"></div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="viewer" id="viewer" role="dialog" aria-label="Photo du repas"><img id="viewerImg" alt="Photo du repas"><button id="viewerClose" aria-label="Fermer">✕</button></div>
+<div class="viewer" id="viewer" role="dialog" aria-label="Photo"><img id="viewerImg" alt="Photo"><button id="viewerClose" aria-label="Fermer">✕</button></div>
 
 <script>
 /* ---------- constants ---------- */
@@ -433,9 +519,22 @@ const TYPES = [
   {id:'tension', label:'Tension', icon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7.5 12h2.5l1.5-2.5 2 4.5 1.2-2h1.8"/></svg>'},
 ];
 const KINDS = [{id:'rapide', label:'Rapide'}, {id:'lente', label:'Lente'}]; // insulin type
-const PHOTO_TYPES = ['repas'];
+const PHOTO_TYPES = ['repas','gly']; // meal photo, or photo of the meter screen
+// Optional context tags on a glucose reading. Plain record: no interpretation.
+const TAGS = [
+  {id:'marche',    label:'Marche après le repas', ic:'🚶'},
+  {id:'activite',  label:'Activité',              ic:'🏃'},
+  {id:'malade',    label:'Malade',                ic:'🤒'},
+  {id:'stress',    label:'Stress',                ic:'💭'},
+  {id:'nuit',      label:'Mauvaise nuit',         ic:'🌙'},
+  {id:'capteur',   label:'Capteur',               ic:'📡'},
+  {id:'collation', label:'Collation',             ic:'🍎'},
+];
+const TIME_RE=/^([01]\d|2[0-3]):[0-5]\d$/;
 const BOUNDS = {poids:[35,200], sys:[70,220], dia:[40,140]}; // plausibility of the entry, not medical thresholds
-const DEFAULTS = {name:'', terme:'', unit:'gl', delay:'2h', tJeun:95, tPost1:140, tPost2:120, tLow:60};
+const DEFAULTS = {name:'', terme:'', unit:'gl', delay:'2h', tJeun:95, tPost1:140, tPost2:120, tLow:60,
+  soft:true, first:'jeun', big:false, theme:'auto', // display preferences
+  remJeun:'07:30', remPdj:'08:00', remDej:'12:30', remDin:'19:30', remOn:['jeun']}; // calendar reminders
 const KEY = 'douceglycemie.v1';
 // Legal mention shown in onboarding, profile and printed logbook.
 const LEGAL = "<b>Douce Glycémie n'est pas un dispositif médical.</b> C'est un carnet personnel : les objectifs sont ceux fixés par votre équipe soignante. Les couleurs et les conseils sont des informations générales, jamais une consigne de traitement. En cas de doute ou de malaise, appelez votre équipe soignante ou le 15.";
@@ -443,7 +542,7 @@ document.querySelectorAll('[data-legal]').forEach(n=>n.innerHTML=LEGAL);
 
 /* ---------- state ---------- */
 let db = load();
-let ui = {screen:'home', day: ymd(new Date()), today: ymd(new Date()), type:'gly', mode:'jour', range:7, ob:0, carnet:21};
+let ui = {screen:'home', day: ymd(new Date()), today: ymd(new Date()), type:'gly', mode:'jour', range:7, ob:0, carnet:14, mealSort:'recent'};
 
 function cleanEntries(list){
   // Drop anything malformed so a bad backup can never break the app.
@@ -458,6 +557,7 @@ function cleanEntries(list){
       // Type-specific fields are whitelisted; anything else of that name is dropped.
       kind:e.type==='insu'&&KINDS.some(k=>k.id===e.kind)?e.kind:undefined,
       sys:e.type==='tension'?Math.round(+e.sys):undefined, dia:e.type==='tension'?Math.round(+e.dia):undefined,
+      tags:(t=>t.length?t:undefined)(e.type==='gly'&&Array.isArray(e.tags)?TAGS.map(t=>t.id).filter(id=>e.tags.includes(id)):[]),
       photo:e.photo===true&&PHOTO_TYPES.includes(e.type)?true:undefined}));
 }
 function cleanSettings(st){
@@ -467,15 +567,31 @@ function cleanSettings(st){
   if(!['1h','2h'].includes(s.delay)) s.delay='2h';
   ['tJeun','tPost1','tPost2','tLow'].forEach(k=>{ s[k]=+s[k]; if(!Number.isFinite(s[k])) s[k]=DEFAULTS[k]; });
   s.name=String(s.name||'');
+  s.soft=s.soft!==false; s.big=s.big===true;
+  if(!['jeun','reveil'].includes(s.first)) s.first='jeun';
+  if(!['auto','light','dark'].includes(s.theme)) s.theme='auto';
+  ['remJeun','remPdj','remDej','remDin'].forEach(k=>{ if(!TIME_RE.test(s[k])) s[k]=DEFAULTS[k]; });
+  s.remOn=['jeun','pdj','dej','din'].filter(k=>Array.isArray(s.remOn) && s.remOn.includes(k));
   return s;
 }
-function fromData(d){ return {settings:cleanSettings(d.settings), entries:cleanEntries(d.entries), onboarded:true, timer:d.timer&&d.timer.due?d.timer:null, lastBackup:d.lastBackup||null, backupSnooze:d.backupSnooze||null}; }
+function fromData(d){ return {settings:cleanSettings(d.settings), entries:cleanEntries(d.entries), onboarded:true, timer:d.timer&&d.timer.due?d.timer:null, lastBackup:d.lastBackup||null, backupSnooze:d.backupSnooze||null,
+  lastMeal:typeof d.lastMeal==='string' && !isNaN(new Date(d.lastMeal)) ? d.lastMeal : null, // start of the last meal timer
+  ppHide:typeof d.ppHide==='string' && /^\d{4}-\d{2}-\d{2}$/.test(d.ppHide) ? d.ppHide : null}; }
 function load(){
   try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && d.entries){ const r=fromData(d); r.onboarded=!!d.onboarded; return r; } }catch(e){}
-  return {settings:{...DEFAULTS}, entries:[], onboarded:false};
+  return {settings:cleanSettings({}), entries:[], onboarded:false};
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(db)); return true; }catch(e){ toast("Impossible d'enregistrer sur cet appareil"); return false; } }
 const S = () => db.settings;
+// Display preferences live on <html> as data attributes; the CSS variables do the rest.
+function applyPrefs(){
+  const s=S(), r=document.documentElement, mq=window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  const dark=s.theme==='dark' || (s.theme!=='light' && !!mq && mq.matches);
+  r.dataset.theme=dark?'dark':'light'; r.dataset.soft=s.soft?'1':'0'; r.dataset.big=s.big?'1':'0';
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=dark?'#14141c':'#eef0ff';
+}
+if(window.matchMedia){ const mq=matchMedia('(prefers-color-scheme: dark)'); if(mq.addEventListener) mq.addEventListener('change',applyPrefs); else if(mq.addListener) mq.addListener(applyPrefs); }
+applyPrefs();
 
 /* ---------- helpers ---------- */
 function ymd(d){ const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
@@ -488,17 +604,27 @@ function num(n){ return String(Math.round(n*10)/10).replace('.',','); }
 function unitLbl(){ return S().unit==='gl' ? 'g/L' : 'mg/dL'; }
 function toMgU(v,u){ v=parseFloat(String(v).replace(',','.')); if(isNaN(v)) return NaN; return u==='gl' ? Math.round(v*100) : Math.round(v); }
 function toMg(v){ return toMgU(v,S().unit); }
-function mom(id){ return MOMENTS.find(m=>m.id===id) || MOMENTS[5]; }
+// "Au réveil" is only another name for the first measurement (night-shift workers): same id, same target.
+function moments(){ return S().first==='reveil' ? MOMENTS.map(m=>m.id==='jeun' ? {...m, label:'Au réveil', short:'Au réveil'} : m) : MOMENTS; }
+function mom(id){ const l=moments(); return l.find(m=>m.id===id) || l[5]; }
+function jeunLc(){ return S().first==='reveil' ? 'au réveil' : 'à jeun'; }
+function tagText(e){ return (e.tags||[]).map(id=>(TAGS.find(t=>t.id===id)||{}).label).filter(Boolean).join(', '); }
+function tagLine(e){ return e.tags && e.tags.length ? '<div class="tags">'+e.tags.map(id=>{ const t=TAGS.find(x=>x.id===id); return t ? `<span>${t.ic} ${t.label}</span>` : ''; }).join('')+'</div>' : ''; }
 function target(m){ const s=S(); const k=mom(m).kind; if(k==='pre') return s.tJeun; return s.delay==='1h' ? s.tPost1 : s.tPost2; }
 function status(e){
   // French gestational diabetes targets are strict: fasting < 0.95, 2 h < 1.20, 1 h < 1.40 g/L.
-  const v=e.value, t=target(e.moment);
-  if(v < S().tLow) return {k:'low', c:'var(--low)', tc:'#1d4fb8', bg:'#e3edff', t:'Bas'};
-  if(mom(e.moment).kind==='other') return {k:'na', c:'#9a9ab0', tc:'#4a4a5e', bg:'#f0f0f6', t:'Noté (pas d\'objectif)'};
-  if(v < t) return {k:'ok', c:'var(--ok)', tc:'#146c3a', bg:'#dff6e8', t:'Dans l\'objectif'};
-  if(v < t+15) return {k:'warn', c:'var(--warn)', tc:'#8a4a00', bg:'#fdebd6', t:'Un peu haut'};
-  return {k:'high', c:'var(--high)', tc:'#a51d22', bg:'#fde0e0', t:'Haut'};
+  // c = accent (bars, dots, strokes), tc = text, bg = tint. All are CSS variables: theme and soft colours are pure CSS.
+  const v=e.value, t=target(e.moment), soft=S().soft;
+  const st=(k,t)=>({k, c:`var(--${k})`, tc:`var(--${k}-tc)`, bg:`var(--${k}-bg)`, t});
+  if(v < S().tLow) return st('low','Bas'); // always shown clearly: a low value is a safety signal
+  if(mom(e.moment).kind==='other') return st('na','Noté (pas d\'objectif)');
+  if(v < t) return st('ok','Dans l\'objectif');
+  if(v < t+15) return st('warn', soft ? 'Un peu au-dessus de l\'objectif' : 'Un peu haut');
+  return st('high', soft ? 'Au-dessus de l\'objectif' : 'Haut');
 }
+// Standard palette of the PDF (paper is for the care team: green / orange / red whatever the screen shows).
+const PDF_PAL={low:{bg:'#e3edff',tc:'#1d4fb8'}, na:{bg:'#f0f0f6',tc:'#4a4a5e'}, ok:{bg:'#dff6e8',tc:'#146c3a'}, warn:{bg:'#fdebd6',tc:'#8a4a00'}, high:{bg:'#fde0e0',tc:'#a51d22'}};
+const MARK={warn:' ↑',high:' ↑↑',low:' ↓'}; // non-colour cue next to the value
 function gly(){ return db.entries.filter(e=>e.type==='gly'); }
 function judged(list){ return list.filter(e=>mom(e.moment).kind!=='other'); }
 function ofDay(day, type){ return db.entries.filter(e=>e.ts.slice(0,10)===day && (!type || e.type===type)).sort((a,b)=>a.ts<b.ts?-1:1); }
@@ -568,7 +694,7 @@ async function phReconcile(){
     if(changed) save();
   }catch(e){}
 }
-// Photos found in a backup replace the store; only valid JPEG data URLs for known meal ids are accepted.
+// Photos found in a backup replace the store; only valid JPEG data URLs for known meal or glucose ids are accepted.
 async function restorePhotos(photos){
   if(!PH.ok) return;
   if(photos && typeof photos==='object' && !Array.isArray(photos)){
@@ -632,6 +758,7 @@ function renderHome(){
   renderChecklist();
   renderTimer();
   renderBackupReminder();
+  renderPostpartum();
   renderInstall();
 
   $('pills').innerHTML = TYPES.map(t=>`<button class="pill ${t.id===ui.type?'on':''}" data-type="${t.id}" aria-label="${t.label}" aria-pressed="${t.id===ui.type}"><span class="ic">${t.icon}</span><span class="lbl">${t.label}</span></button>`).join('');
@@ -684,7 +811,7 @@ function advice(){
   if(!gly().length) return 'Ajoutez votre première glycémie avec le bouton +.';
   const recent = last && (Date.now()-new Date(last.ts).getTime()) < 2*3600000;
   if(recent && status(last).k==='low') return 'Glycémie basse : suivez la conduite à tenir donnée par votre équipe soignante. En cas de malaise, appelez le 15.';
-  if(!es.some(e=>e.moment==='jeun') && h>=5 && h<11) return 'Pensez à votre glycémie à jeun, avant le petit-déjeuner.';
+  if(!es.some(e=>e.moment==='jeun') && h>=5 && h<11) return S().first==='reveil' ? 'Pensez à votre glycémie au réveil, avant de manger.' : 'Pensez à votre glycémie à jeun, avant le petit-déjeuner.';
   if(recent && status(last).k==='high') return 'Valeur au-dessus de l\'objectif : notez ce que vous avez mangé et parlez-en à votre équipe soignante si cela se répète.';
   const week=judged(gly()).filter(e=>(Date.now()-new Date(e.ts))/86400000<7);
   if(week.length>=5){ const ok=week.filter(e=>status(e).k==='ok').length/week.length; if(ok>=.8) return 'Belle semaine : '+Math.round(ok*100)+' % de vos mesures dans les objectifs.'; }
@@ -706,7 +833,7 @@ function dayCard(){
   if(prev && mom(last.moment).kind!=='other'){ const diff=last.value-prev.value;
     trend = Math.abs(diff)<3 ? `<div class="trend sub">Stable par rapport à hier même moment (${fmt(prev.value)})</div>`
       : `<div class="trend sub">${diff>0?'↗ Plus haut':'↘ Plus bas'} qu'hier même moment (${fmt(prev.value)})</div>`; }
-  return head+`<div class="big"><span class="v" style="color:${st.c}">${fmt(last.value)}</span><span class="u">${unitLbl()}<br>${mom(last.moment).label} · ${hm(last.ts)}</span></div>${trend}`+chart(es);
+  return head+`<div class="big"><span class="v" style="color:${st.tc}">${fmt(last.value)}</span><span class="u">${unitLbl()}<br>${mom(last.moment).label} · ${hm(last.ts)}</span></div>${trend}`+chart(es);
 }
 
 function chart(es){
@@ -720,22 +847,22 @@ function chart(es){
   let g='';
   // grid
   const step=S().unit==='gl'?20:20;
-  for(let v=Math.ceil(lo/step)*step; v<=hi; v+=step){ g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#f0f0f6"/><text x="0" y="${y(v)+3}">${fmt(v)}</text>`; }
+  for(let v=Math.ceil(lo/step)*step; v<=hi; v+=step){ g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="0" y="${y(v)+3}">${fmt(v)}</text>`; }
   // target band
-  g+=`<rect x="${pl}" width="${W-pl-pr}" y="${y(tPost)}" height="${y(S().tLow)-y(tPost)}" fill="#2fb96b" opacity=".07"/>`;
-  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(tPost)}" y2="${y(tPost)}" stroke="#2fb96b" stroke-dasharray="3 4" opacity=".6"/>`;
-  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(tPre)}" y2="${y(tPre)}" stroke="#7b7fe6" stroke-dasharray="3 4" opacity=".5"/>`;
+  g+=`<rect x="${pl}" width="${W-pl-pr}" y="${y(tPost)}" height="${y(S().tLow)-y(tPost)}" fill="var(--ok)" opacity=".09"/>`;
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(tPost)}" y2="${y(tPost)}" stroke="var(--ok)" stroke-dasharray="3 4" opacity=".6"/>`;
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(tPre)}" y2="${y(tPre)}" stroke="var(--violet-2)" stroke-dasharray="3 4" opacity=".6"/>`;
   [6,9,12,15,18,21].forEach(hh=>{ const xx=pl+(hh*60-300)/(1140)*(W-pl-pr); g+=`<text x="${xx-8}" y="${H-5}">${hh}h</text>`; });
   // line segments colored by end point
   const pts=es.map(e=>({x:xc(e.ts),y:y(e.value),s:status(e),e}));
   for(let i=1;i<pts.length;i++){ const a=pts[i-1], b=pts[i];
     g+=`<path d="M${a.x},${a.y} C${(a.x+b.x)/2},${a.y} ${(a.x+b.x)/2},${b.y} ${b.x},${b.y}" fill="none" stroke="${b.s.c}" stroke-width="2.5" stroke-linecap="round"/>`; }
-  pts.forEach(p=>{ g+=`<circle cx="${p.x}" cy="${p.y}" r="5" fill="#fff" stroke="${p.s.c}" stroke-width="2.5"/>`; });
+  pts.forEach(p=>{ g+=`<circle cx="${p.x}" cy="${p.y}" r="5" fill="var(--card-solid)" stroke="${p.s.c}" stroke-width="2.5"/>`; });
   const lp=pts[pts.length-1];
   const lx=Math.min(Math.max(lp.x-34,pl),W-pr-68), ly=Math.max(lp.y-36,2);
-  g+=`<rect x="${lx}" y="${ly}" width="68" height="24" rx="12" fill="#fff" stroke="#ececf4"/><text x="${lx+34}" y="${ly+16}" text-anchor="middle" style="font-size:11px;fill:#1d1d2b;font-weight:600">${fmt(lp.e.value)} ${unitLbl()}</text>`;
+  g+=`<rect x="${lx}" y="${ly}" width="68" height="24" rx="12" fill="var(--card-solid)" stroke="var(--line)"/><text x="${lx+34}" y="${ly+16}" text-anchor="middle" style="font-size:calc(11px*var(--fs));fill:var(--ink);font-weight:600">${fmt(lp.e.value)} ${unitLbl()}</text>`;
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${g}</svg>
-  <div class="sub" style="display:flex;gap:14px;margin-top:4px"><span><span style="color:#7b7fe6">┅</span> objectif à jeun ${fmt(tPre)}</span><span><span style="color:#2fb96b">┅</span> après repas ${fmt(tPost)}</span></div>`;
+  <div class="sub" style="display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:4px"><span><span style="color:var(--violet-2)">┅</span> objectif ${jeunLc()} ${fmt(tPre)}</span><span><span style="color:var(--ok)">┅</span> après repas ${fmt(tPost)}</span></div>`;
 }
 
 function summaryCard(){
@@ -760,14 +887,14 @@ function listCard(){
   if(ui.type!=='gly') return h+es.map(rowOther).join('');
   h+=`<div class="cols"><span>${t.label}</span><span>Heure</span></div>`;
   return h+es.map(e=>{ const s=status(e); return `<div class="row" data-edit="${e.id}" role="button" tabindex="0" aria-label="Modifier"><span class="bar" style="background:${s.c}"></span>
-    <div><div class="val">${fmt(e.value)}<small>${unitLbl()}</small></div><div class="mom">${mom(e.moment).label}${e.note?' · '+esc(e.note):''}</div></div>
+    <div class="rc">${thumb(e)}<div><div class="val">${fmt(e.value)}<small>${unitLbl()}</small></div><div class="mom">${mom(e.moment).label}${e.note?' · '+esc(e.note):''}</div>${tagLine(e)}</div></div>
     <span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`; }).join('');
 }
 function rowOther(e){
   const n=e.note?' · '+esc(e.note):'';
   const what = e.type==='insu' ? `${num(e.amount)} U${e.kind?' '+esc(e.kind):''}${n}` : e.type==='acti' ? `${num(e.amount)} min${n}`
     : e.type==='poids' ? `${num(e.amount)} kg${n}` : e.type==='tension' ? `${esc(e.sys)}/${esc(e.dia)} mmHg${n}` : esc(e.note||'Repas');
-  return `<div class="row" data-edit="${e.id}" role="button" tabindex="0" aria-label="Modifier"><span class="bar" style="background:#c9cbf7"></span><div class="rc">${thumb(e)}<div class="val" style="font-size:16px">${what}</div></div><span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`;
+  return `<div class="row" data-edit="${e.id}" role="button" tabindex="0" aria-label="Modifier"><span class="bar" style="background:#c9cbf7"></span><div class="rc">${thumb(e)}<div class="val" style="font-size:calc(16px*var(--fs))">${what}</div></div><span class="tm">${hm(e.ts)}</span><button class="del" data-del="${e.id}" aria-label="Supprimer">✕</button></div>`;
 }
 function delEntry(id){ const e=db.entries.find(x=>x.id===id); const w={gly:'cette glycémie',repas:'ce repas',insu:'cette injection',acti:'cette activité',poids:'cette pesée',tension:'cette mesure de tension'}[e?.type]||'cet élément'; if(!confirm('Supprimer '+w+' ?')) return false; db.entries=db.entries.filter(e=>e.id!==id); save(); if(e && e.photo) phDel(id); render(); toast('Supprimé'); return true; }
 
@@ -786,35 +913,47 @@ function dayExtras(k){
   const ins=ofDay(k,'insu'); if(ins.length) out.push('Insuline : '+ins.map(e=>(e.kind?e.kind+' ':'')+num(e.amount)+' U '+hm(e.ts)).join(', '));
   const po=ofDay(k,'poids'); if(po.length) out.push('Poids : '+po.map(e=>num(e.amount)+' kg').join(', '));
   const te=ofDay(k,'tension'); if(te.length) out.push('Tension : '+te.map(e=>e.sys+'/'+e.dia+' mmHg '+hm(e.ts)).join(', '));
+  const tg=ofDay(k,'gly').filter(e=>e.tags && e.tags.length); if(tg.length) out.push('Étiquettes : '+tg.map(e=>mom(e.moment).short+' '+hm(e.ts)+' ('+tagText(e)+')').join(', '));
   return out.join(' · ');
 }
 const longDate=k=>parseYmd(k).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 const shortDay=k=>parseYmd(k).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'numeric'});
+// One line for the doctor: number of readings and share within target per moment, over the displayed days.
+function carnetSummary(days){
+  const set=new Set(days), es=gly().filter(e=>set.has(e.ts.slice(0,10)));
+  const parts=CARNET_COLS.map(c=>{ const ms=es.filter(e=>e.moment===c); return ms.length ? mom(c).short.toLowerCase()+' '+Math.round(ms.filter(e=>status(e).k==='ok').length/ms.length*100)+' %' : null; }).filter(Boolean);
+  return es.length+' mesure'+(es.length>1?'s':'')+' de glycémie'+(parts.length ? ' · dans l\'objectif : '+parts.join(', ') : '');
+}
+function legend(soft){
+  return soft ? `Vert : dans l'objectif · mauve clair (↑) : un peu au-dessus, moins de ${fmt(15)} au-dessus · violet (↑↑) : au-dessus de l'objectif · bleu (↓) : bas · gris : sans objectif.`
+    : `Vert : dans l'objectif · orange (↑) : un peu haut, moins de ${fmt(15)} au-dessus · rouge (↑↑) : haut · bleu (↓) : bas · gris : sans objectif.`;
+}
 function renderCarnet(){
   const {all, days:withData}=carnetDays();
   const first=withData[withData.length-1], lastD=withData[0];
-  $('printHead').innerHTML = withData.length ? `<b style="font-size:18px">Carnet de glycémie${S().name?' – '+esc(S().name):''}</b><div class="sub">Du ${longDate(first)} au ${longDate(lastD)}${S().terme?' · terme prévu le '+longDate(S().terme):''}</div>` : '';
+  $('printHead').innerHTML = withData.length ? `<b style="font-size:calc(18px*var(--fs))">Carnet de glycémie${S().name?' – '+esc(S().name):''}</b><div class="sub">Du ${longDate(first)} au ${longDate(lastD)}${S().terme?' · terme prévu le '+longDate(S().terme):''}</div>` : '';
   if(!withData.length){ $('carnet').innerHTML='<div class="card empty">Le carnet se remplit au fur et à mesure de vos mesures.</div>'; return; }
-  let h=`<table class="tbl"><thead><tr><th>Jour</th>${CARNET_COLS.map(c=>`<th>${mom(c).short}</th>`).join('')}<th>Autre</th></tr></thead><tbody>`;
+  let h=`<div class="sum">${esc(carnetSummary(withData))}</div><div class="tblwrap"><table class="tbl"><thead><tr><th>Jour</th>${CARNET_COLS.map(c=>`<th>${mom(c).short}</th>`).join('')}<th>Autre</th></tr></thead><tbody>`;
   withData.forEach(k=>{
     const es=ofDay(k,'gly');
     h+=`<tr><td>${shortDay(k)}</td>`;
-    CARNET_COLS.forEach(c=>{ const m=es.filter(e=>e.moment===c); h+='<td>'+(m.map(cell).join('<br>')||'<span style="color:#ccc">–</span>')+'</td>'; });
-    const o=es.filter(e=>!CARNET_COLS.includes(e.moment)); h+='<td>'+(o.map(cell).join('<br>')||'<span style="color:#ccc">–</span>')+'</td></tr>';
+    CARNET_COLS.forEach(c=>{ const m=es.filter(e=>e.moment===c); h+='<td>'+(m.map(cell).join('<br>')||'<span class="dash" aria-hidden="true">–</span>')+'</td>'; });
+    const o=es.filter(e=>!CARNET_COLS.includes(e.moment)); h+='<td>'+(o.map(cell).join('<br>')||'<span class="dash" aria-hidden="true">–</span>')+'</td></tr>';
     const x=dayExtras(k); if(x) h+=`<tr class="xtra"><td colspan="6">${esc(x)}</td></tr>`;
   });
-  h+=`</tbody></table><p class="hint">${ui.carnet&&all.length>withData.length?`<b>${withData.length} jours affichés sur ${all.length}.</b> Touchez « Tout » pour voir l'historique complet.<br>`:''}Valeurs en ${unitLbl()}. Vert : dans l'objectif · orange (↑) : un peu haut, moins de ${fmt(15)} au-dessus · rouge (↑↑) : haut · bleu (↓) : bas · gris : sans objectif.<br>Objectifs : à jeun &lt; ${fmt(S().tJeun)}, ${dl()} après le début du repas &lt; ${fmt(target('dej'))}.<span class="no-print"><br>Touchez une valeur pour la modifier.</span></p>`;
+  // The printed page uses the standard palette (see @media print), so it gets its own legend.
+  h+=`</tbody></table></div><p class="hint">${ui.carnet&&all.length>withData.length?`<b>${withData.length} jours affichés sur ${all.length}.</b> Touchez « Tout » pour voir l'historique complet.<br>`:''}Valeurs en ${unitLbl()}. <span class="scr-only">${legend(S().soft)}</span><span class="print-only">${legend(false)}</span><br>Objectifs : ${jeunLc()} &lt; ${fmt(S().tJeun)}, ${dl()} après le début du repas &lt; ${fmt(target('dej'))}.<span class="no-print"><br>Touchez une valeur pour la modifier.</span></p>`;
   $('carnet').innerHTML=h;
   $('carnet').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEntry(b.dataset.edit));
 }
-function cell(e){ const s=status(e); const mark={warn:' ↑',high:' ↑↑',low:' ↓'}[s.k]||''; return `<button class="cell ${mark?'out':''}" data-edit="${e.id}" style="background:${s.bg};color:${s.tc}" title="${hm(e.ts)}" aria-label="Modifier ${fmt(e.value)} (${hm(e.ts)})">${fmt(e.value)}${mark}</button>`; }
+function cell(e){ const s=status(e), mark=MARK[s.k]||'', tg=e.tags&&e.tags.length ? ' · '+esc(tagText(e)) : ''; return `<button class="cell ${mark?'out':''}" data-edit="${e.id}" style="background:${s.bg};color:${s.tc}" title="${hm(e.ts)}${tg}" aria-label="Modifier ${fmt(e.value)} (${hm(e.ts)}${tg})">${fmt(e.value)}${mark}</button>`; }
 $('cRange').querySelectorAll('button').forEach(b=>b.onclick=()=>{ ui.carnet=+b.dataset.d; $('cRange').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); renderCarnet(); });
 $('printBtn').onclick=()=>window.print();
 $('csvBtn').onclick=()=>{
-  const rows=[['date','heure','type','moment','valeur','unite','quantite','note','unite_quantite','type_insuline','systolique_mmHg','diastolique_mmHg','photo']];
+  const rows=[['date','heure','type','moment','valeur','unite','quantite','note','unite_quantite','type_insuline','systolique_mmHg','diastolique_mmHg','photo','etiquettes']];
   const qu={insu:'U',acti:'min',poids:'kg'};
   db.entries.slice().sort((a,b)=>a.ts<b.ts?-1:1).forEach(e=>rows.push([e.ts.slice(0,10),hm(e.ts),TYPES.find(t=>t.id===e.type).label,e.type==='gly'?mom(e.moment).label:'',e.type==='gly'?fmt(e.value):'',e.type==='gly'?unitLbl():'',e.amount!=null?num(e.amount):'',e.note??'',
-    e.amount!=null?(qu[e.type]||''):'',e.kind||'',e.type==='tension'?e.sys:'',e.type==='tension'?e.dia:'',e.photo?'oui':'']));
+    e.amount!=null?(qu[e.type]||''):'',e.kind||'',e.type==='tension'?e.sys:'',e.type==='tension'?e.dia:'',e.photo?'oui':'',tagText(e)]));
   // Prefix cells starting with = + - @ so Excel never reads them as formulas.
   const csv=rows.map(r=>r.map(v=>{ v=String(v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }).join(';')).join('\r\n');
   shareFile('glycemie-'+ymd(new Date())+'.csv','\ufeff'+csv,'text/csv');
@@ -835,35 +974,42 @@ function buildPdf(){
   doc.setFont('helvetica','bold'); doc.setFontSize(17); doc.setTextColor(29,29,43);
   doc.text(T('Carnet de glycémie'+(S().name?' - '+S().name:'')),M,20);
   doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(85,85,106);
-  doc.text(doc.splitTextToSize(T('Du '+longDate(days[days.length-1])+' au '+longDate(days[0])+(S().terme?' · terme prévu le '+longDate(S().terme):'')),W-2*M),M,27);
+  const span=doc.splitTextToSize(T('Du '+longDate(days[days.length-1])+' au '+longDate(days[0])+(S().terme?' · terme prévu le '+longDate(S().terme):'')),W-2*M);
+  doc.text(span,M,27);
+  // One-line summary for the doctor, right under the title.
+  let y0=27+span.length*5.2;
+  doc.setFont('helvetica','bold'); doc.setTextColor(29,29,43);
+  const sum=doc.splitTextToSize(T(carnetSummary(days)),W-2*M);
+  doc.text(sum,M,y0); y0+=sum.length*5.2;
   const body=[];
   days.forEach(k=>{
     const es=ofDay(k,'gly');
     const cellFor=list=>{
       if(!list.length) return {content:''};
       const sts=list.map(status), worst=sts.reduce((a,b)=>rank(b)>rank(a)?b:a); // several readings in one cell: colour of the most notable
-      return {content:list.map((e,i)=>fmt(e.value)+(PDF_MARK[sts[i].k]||'')).join('\n'), styles:{fillColor:rgb(worst.bg), textColor:rgb(worst.tc), fontStyle:sts.some(s=>PDF_MARK[s.k])?'bold':'normal'}};
+      return {content:list.map((e,i)=>fmt(e.value)+(PDF_MARK[sts[i].k]||'')).join('\n'), styles:{fillColor:rgb(PDF_PAL[worst.k].bg), textColor:rgb(PDF_PAL[worst.k].tc), fontStyle:sts.some(s=>PDF_MARK[s.k])?'bold':'normal'}};
     };
     body.push([{content:T(shortDay(k)), styles:{halign:'left'}}, ...CARNET_COLS.map(c=>cellFor(es.filter(e=>e.moment===c))), cellFor(es.filter(e=>!CARNET_COLS.includes(e.moment)))]);
-    const x=dayExtras(k); if(x) body.push([{content:T(x), colSpan:6, styles:{halign:'left', fontSize:10, textColor:[70,70,90], fillColor:[247,247,252]}}]);
+    const x=dayExtras(k); if(x) body.push([{content:T(x), colSpan:6, styles:{halign:'left', fontSize:11, textColor:[70,70,90], fillColor:[247,247,252]}}]);
   });
-  doc.autoTable({startY:33, margin:{left:M,right:M,top:16,bottom:20}, theme:'grid', rowPageBreak:'avoid',
+  // Table text is never smaller than 11 pt and the header row is repeated on every page.
+  doc.autoTable({startY:y0-1, margin:{left:M,right:M,top:16,bottom:20}, theme:'grid', rowPageBreak:'avoid', showHead:'everyPage',
     head:[['Jour',...CARNET_COLS.map(c=>T(mom(c).short)),'Autre']], body,
     styles:{font:'helvetica',fontSize:11,halign:'center',valign:'middle',cellPadding:2,lineColor:[221,221,221],lineWidth:.2,textColor:[29,29,43]},
-    headStyles:{fillColor:[238,240,255],textColor:[29,29,43],fontStyle:'bold',fontSize:10.5},
+    headStyles:{fillColor:[238,240,255],textColor:[29,29,43],fontStyle:'bold',fontSize:11},
     columnStyles:{0:{cellWidth:31,halign:'left'}}});
-  // Legend, targets and legal mention, never smaller than 10 pt.
+  // Legend, targets and legal mention, in 11 pt like the table.
   let y=doc.lastAutoTable.finalY+8;
   const para=(txt,style)=>{
-    doc.setFont('helvetica',style||'normal'); doc.setFontSize(10);
-    const lines=doc.splitTextToSize(T(txt),W-2*M), hgt=lines.length*4.6;
+    doc.setFont('helvetica',style||'normal'); doc.setFontSize(11);
+    const lines=doc.splitTextToSize(T(txt),W-2*M), hgt=lines.length*5;
     if(y+hgt>H-20){ doc.addPage(); y=20; }
     doc.text(lines,M,y); y+=hgt+2.5;
   };
   doc.setTextColor(60,60,80);
   para('Valeurs en '+unitLbl()+'. Marqueurs après la valeur : + un peu haut (moins de '+fmt(15)+' au-dessus de l\'objectif), ++ haut, - bas (sous '+fmt(S().tLow)+'). Case grise : mesure sans objectif.');
-  para('Objectifs : à jeun < '+fmt(S().tJeun)+', '+dl()+' après le début du repas < '+fmt(target('dej'))+'.');
-  para('Insuline, poids et tension sont recopiés tels que saisis.');
+  para('Objectifs : '+jeunLc()+' < '+fmt(S().tJeun)+', '+dl()+' après le début du repas < '+fmt(target('dej'))+'.');
+  para('Insuline, poids, tension et étiquettes sont recopiés tels que saisis.');
   y+=2; para(LEGAL.replace(/<[^>]+>/g,''));
   const n=doc.getNumberOfPages();
   for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(120,120,140);
@@ -897,7 +1043,7 @@ let sheetClose=null; // called once if the sheet is dismissed
 function askShare(file){ return new Promise(res=>{
   let settled=false;
   const end=v=>{ if(settled) return; settled=true; sheetClose=null; closeSheet(); res(v); };
-  $('sheet').innerHTML=`<div class="grab"></div><h2>Votre fichier est prêt</h2><p class="sub" style="font-size:15px;margin:6px 0 0">${esc(file.name)}</p>
+  $('sheet').innerHTML=`<div class="grab"></div><h2>Votre fichier est prêt</h2><p class="sub" style="font-size:calc(15px*var(--fs));margin:6px 0 0">${esc(file.name)}</p>
     <div class="actions"><button class="btn ghost" id="shNo">Annuler</button><button class="btn primary" id="shGo">Partager</button></div>`;
   sheetClose=()=>end(false);
   $('shNo').onclick=()=>end(false);
@@ -914,23 +1060,59 @@ $('range').querySelectorAll('button').forEach(b=>b.onclick=()=>{ ui.range=+b.dat
 function renderStats(){
   const since=Date.now()-ui.range*86400000;
   const es=judged(gly()).filter(e=>new Date(e.ts)>=since);
-  if(!es.length){ $('stats').innerHTML='<div class="card empty">Pas encore de mesures sur cette période.</div>'; return; }
-  const ok=es.filter(e=>status(e).k==='ok').length, hi=es.filter(e=>['warn','high'].includes(status(e).k)).length, lo=es.filter(e=>status(e).k==='low').length;
-  const pct=Math.round(ok/es.length*100);
-  let h=`<div class="kpis"><div class="card kpi"><div class="k" style="color:${pct>=80?'var(--ok)':pct>=60?'var(--warn)':'var(--high)'}">${pct} %</div><div class="l">dans les objectifs</div></div>
-    <div class="card kpi"><div class="k">${es.length}</div><div class="l">mesures</div></div>
-    <div class="card kpi"><div class="k" style="color:var(--high)">${hi}</div><div class="l">au-dessus</div></div>
-    <div class="card kpi"><div class="k" style="color:var(--low)">${lo}</div><div class="l">en dessous de ${fmt(S().tLow)}</div></div></div>`;
-  h+=`<div class="card"><div class="bg-title" style="margin-bottom:4px">Par moment de la journée</div>`;
-  MOMENTS.forEach(m=>{ const ms=es.filter(e=>e.moment===m.id); if(!ms.length) return;
-    const p=Math.round(ms.filter(e=>status(e).k==='ok').length/ms.length*100);
-    const avg=ms.reduce((s,e)=>s+e.value,0)/ms.length;
-    h+=`<div class="mbar"><div class="t"><span>${m.label}</span><span class="sub">moy. ${fmt(avg)} · <b style="color:var(--ink)">${p} %</b></span></div><div class="track"><div class="fill" style="width:${p}%;background:${p>=80?'var(--ok)':p>=60?'var(--warn)':'var(--high)'}"></div></div></div>`; });
-  h+='</div>';
-  const highs=es.filter(e=>status(e).k!=='ok' && status(e).k!=='low');
-  if(highs.length){ const byM={}; highs.forEach(e=>byM[e.moment]=(byM[e.moment]||0)+1); const top=Object.entries(byM).sort((a,b)=>b[1]-a[1])[0];
-    h+=`<div class="note">Les dépassements arrivent surtout <b>${mom(top[0]).label.toLowerCase()}</b> (${top[1]} fois). C'est un point à signaler à la prochaine consultation.</div>`; }
+  let h='';
+  if(!es.length) h='<div class="card empty">Pas encore de mesures sur cette période.</div>';
+  else {
+    const ok=es.filter(e=>status(e).k==='ok').length, hi=es.filter(e=>['warn','high'].includes(status(e).k)).length, lo=es.filter(e=>status(e).k==='low').length;
+    const pct=Math.round(ok/es.length*100), tone=p=>p>=80?'ok':p>=60?'warn':'high';
+    h=`<div class="kpis"><div class="card kpi"><div class="k" style="color:var(--${tone(pct)}-tc)">${pct} %</div><div class="l">dans les objectifs</div></div>
+      <div class="card kpi"><div class="k">${es.length}</div><div class="l">mesures</div></div>
+      <div class="card kpi"><div class="k" style="color:var(--high-tc)">${hi}</div><div class="l">au-dessus</div></div>
+      <div class="card kpi"><div class="k" style="color:var(--low-tc)">${lo}</div><div class="l">en dessous de ${fmt(S().tLow)}</div></div></div>`;
+    h+=`<div class="card"><div class="bg-title" style="margin-bottom:4px">Par moment de la journée</div>`;
+    moments().forEach(m=>{ const ms=es.filter(e=>e.moment===m.id); if(!ms.length) return;
+      const p=Math.round(ms.filter(e=>status(e).k==='ok').length/ms.length*100);
+      const avg=ms.reduce((s,e)=>s+e.value,0)/ms.length;
+      h+=`<div class="mbar"><div class="t"><span>${m.label}</span><span class="sub">moy. ${fmt(avg)} · <b style="color:var(--ink)">${p} %</b></span></div><div class="track"><div class="fill" style="width:${p}%;background:var(--${tone(p)})"></div></div></div>`; });
+    h+='</div>';
+    const highs=es.filter(e=>status(e).k!=='ok' && status(e).k!=='low');
+    if(highs.length){ const byM={}; highs.forEach(e=>byM[e.moment]=(byM[e.moment]||0)+1); const top=Object.entries(byM).sort((a,b)=>b[1]-a[1])[0];
+      h+=`<div class="note">${S().soft?'Les valeurs au-dessus de l\'objectif':'Les dépassements'} arrivent surtout <b>${mom(top[0]).label.toLowerCase()}</b> (${top[1]} fois). C'est un point à signaler à la prochaine consultation.</div>`; }
+  }
+  h+=mealsCard();
   $('stats').innerHTML=h;
+  const box=$('stats');
+  box.querySelectorAll('#mSort .chip').forEach(c=>c.onclick=()=>{ ui.mealSort=c.dataset.v; renderStats(); });
+  box.querySelectorAll('[data-edit]').forEach(r=>{
+    r.onclick=ev=>{ if(!ev.target.closest('.ph')) editEntry(r.dataset.edit); };
+    r.onkeydown=ev=>{ if(ev.key==='Enter' && ev.target===r) editEntry(r.dataset.edit); };
+  });
+  hydratePhotos(box);
+}
+/* Meals of the last 14 days next to the reading taken after them. Purely descriptive: no advice, no ranking of foods.
+   A reading belongs to a meal when its moment matches the meal (breakfast / lunch / dinner, from the meal hour)
+   and it was taken after the start of the meal, within 3 hours. */
+function mealPairs(){
+  const since=Date.now()-14*86400000, gl=gly(), T=e=>new Date(e.ts).getTime();
+  return db.entries.filter(e=>e.type==='repas' && T(e)>=since).map(e=>{
+    const t0=T(e), meal=mealFromHour(new Date(e.ts).getHours());
+    const g=meal ? gl.filter(x=>x.moment===meal && T(x)>t0 && T(x)<=t0+3*3600000).sort((a,b)=>a.ts<b.ts?-1:1)[0] : null;
+    return {e, meal, g:g||null};
+  });
+}
+function mealsCard(){
+  const ps=mealPairs(); if(!ps.length) return '';
+  const recent=(a,b)=>a.e.ts<b.e.ts?1:-1;
+  if(ui.mealSort==='high') ps.sort((a,b)=>a.g&&b.g ? (b.g.value-a.g.value || recent(a,b)) : a.g ? -1 : b.g ? 1 : recent(a,b));
+  else ps.sort(recent);
+  const rows=ps.map(p=>{ const e=p.e; let res='Pas de mesure<br>après ce repas';
+    if(p.g){ const st=status(p.g), mark=MARK[st.k]||'';
+      res=`<span class="cell ${mark?'out':''}" style="background:${st.bg};color:${st.tc}" title="${esc(st.t)}">${fmt(p.g.value)}${mark}</span><div>${unitLbl()} à ${hm(p.g.ts)}</div>`; }
+    return `<div class="mrow" data-edit="${e.id}" role="button" tabindex="0" aria-label="Modifier ce repas"><div class="rc">${thumb(e)}<div><div class="what">${esc(e.note||'Repas')}</div><div class="when">${shortDay(e.ts.slice(0,10))} · ${hm(e.ts)}${p.meal?' · '+MEALS[p.meal]:''}</div></div></div><div class="res">${res}</div></div>`; }).join('');
+  const chip=(v,t)=>`<button class="chip ${ui.mealSort===v?'on':''}" data-v="${v}" aria-pressed="${ui.mealSort===v}">${t}</button>`;
+  return `<div class="card" style="margin-top:12px"><div class="bg-title">Vos repas et leurs glycémies</div>
+    <p class="sub" style="margin:4px 0 10px;line-height:1.4">Pour en parler avec votre équipe ou votre diététicienne. Repas notés sur 14 jours, avec la glycémie mesurée ensuite (dans les 3 heures).</p>
+    <div class="chips" id="mSort" style="margin-bottom:4px">${chip('recent','Les plus récents')}${chip('high','Les plus hauts d\'abord')}</div>${rows}</div>`;
 }
 
 /* ---------- profil ---------- */
@@ -947,7 +1129,7 @@ function renderProfil(){
     <div class="chips" id="pDelay"><button class="chip" data-v="1h">1 h après</button><button class="chip" data-v="2h">2 h après</button></div>
     <label class="f" id="pObjLbl"></label>
     <div class="grid2">
-      <div><div class="hint">À jeun / avant repas &lt;</div><input class="inp" id="pJeun" inputmode="decimal"></div>
+      <div><div class="hint" id="pJeunLbl">${mom('jeun').label} / avant repas &lt;</div><input class="inp" id="pJeun" inputmode="decimal"></div>
       <div><div class="hint" id="pPostLbl"></div><input class="inp" id="pPost" inputmode="decimal"></div>
       <div><div class="hint">Alerte glycémie basse &lt;</div><input class="inp" id="pLow" inputmode="decimal"></div>
     </div>
@@ -971,28 +1153,138 @@ function renderProfil(){
   $('pSave').onclick=()=>{
     const j=toMgU($('pJeun').value,dr.unit), p=toMgU($('pPost').value,dr.unit), l=toMgU($('pLow').value,dr.unit);
     const u=v=>fmtU(v,dr.unit);
-    if(isNaN(j)||j<70||j>130) return toast('Objectif à jeun : entre '+u(70)+' et '+u(130));
+    if(isNaN(j)||j<70||j>130) return toast('Objectif '+jeunLc()+' : entre '+u(70)+' et '+u(130));
     if(isNaN(p)||p<100||p>200) return toast('Objectif après repas : entre '+u(100)+' et '+u(200));
     if(isNaN(l)||l<40||l>80) return toast('Alerte basse : entre '+u(40)+' et '+u(80));
-    if(l>=j) return toast('L\'alerte basse doit être sous l\'objectif à jeun');
+    if(l>=j) return toast('L\'alerte basse doit être sous l\'objectif '+jeunLc());
     dr.tJeun=j; dr[postKey()]=p; dr.tLow=l;
     Object.assign(s, dr, {name:$('pName').value.trim(), terme:$('pTerme').value});
     if(save()){ renderProfil(); toast('Enregistré'); }
   };
+  renderPrefs(); renderReminders();
+}
+// Display preferences apply as soon as they are tapped (the targets above keep their own Enregistrer button).
+function renderPrefs(){
+  const s=S(), box=$('prefsForm'); if(!box) return;
+  const row=(id,lbl,opts,cur,hint)=>`<label class="f">${lbl}</label><div class="chips" id="${id}">${opts.map(([v,t])=>`<button class="chip ${String(cur)===v?'on':''}" data-v="${v}" aria-pressed="${String(cur)===v}">${t}</button>`).join('')}</div>${hint?`<p class="hint">${hint}</p>`:''}`;
+  box.innerHTML=`<div class="bg-title">Affichage</div>`
+    +row('qSoft','Couleurs douces (sans rouge)',[['true','Oui'],['false','Non']],s.soft,'Les valeurs au-dessus de l\'objectif s\'affichent en mauve, sans rouge ni orange. Les glycémies basses restent signalées en bleu. Le carnet imprimé et le PDF gardent les couleurs habituelles et les marqueurs, pour votre équipe.')
+    +row('qFirst','Libellé de la première mesure',[['jeun','À jeun'],['reveil','Au réveil']],s.first,'« Au réveil » convient si vous travaillez de nuit. Seul le nom change : l\'objectif reste le même.')
+    +row('qBig','Taille du texte',[['false','Normale'],['true','Texte plus grand']],s.big)
+    +row('qTheme','Apparence',[['auto','Auto'],['light','Clair'],['dark','Sombre']],s.theme,'Auto suit le réglage de votre téléphone.');
+  const bind=(id,fn)=>$(id).querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ fn(c.dataset.v); if(!save()) return; applyPrefs(); renderPrefs(); renderReminders();
+    const l=$('pJeunLbl'); if(l) l.innerHTML=mom('jeun').label+' / avant repas &lt;'; });
+  bind('qSoft',v=>s.soft=v==='true'); bind('qFirst',v=>s.first=v); bind('qBig',v=>s.big=v==='true'); bind('qTheme',v=>s.theme=v);
+}
+
+/* ---------- recurring calendar reminders (.ics) ---------- */
+const REM=[['jeun','remJeun'],['pdj','remPdj'],['dej','remDej'],['din','remDin']];
+const ICS={
+  esc:t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'),
+  // RFC 5545: lines of 75 octets at most, continued with CRLF + space; a UTF-8 character is never cut.
+  fold(line){ const enc=new TextEncoder(); let out='', cur='', n=0;
+    for(const ch of line){ const l=enc.encode(ch).length; if(n+l>75){ out+=cur+'\r\n'; cur=' '; n=1; } cur+=ch; n+=l; }
+    return out+cur; },
+  join:lines=>lines.map(l=>ICS.fold(l)).join('\r\n')+'\r\n',
+  utc:d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),
+  day:k=>k.replace(/-/g,''),
+};
+/* Time zone of the events. Daily reminders must stay at the same wall-clock time across the summer/winter change,
+   so they are written in local time with a TZID, never in UTC (a UTC event would shift by one hour twice a year).
+   - Europe/Paris: full VTIMEZONE (CET/CEST rules).
+   - Zones without daylight saving (La Réunion, Antilles, Guyane, Mayotte, Polynésie…): VTIMEZONE with their fixed offset.
+   - Anything else: "floating" local time (no TZID), which calendars read as the phone's own time. */
+function icsZone(){
+  let tz=''; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
+  const y=new Date().getFullYear(), a=-new Date(y,0,1).getTimezoneOffset(), b=-new Date(y,6,1).getTimezoneOffset();
+  const f=m=>(m<0?'-':'+')+String(Math.floor(Math.abs(m)/60)).padStart(2,'0')+String(Math.abs(m)%60).padStart(2,'0');
+  if(tz==='Europe/Paris') return {tzid:tz, block:['BEGIN:VTIMEZONE','TZID:Europe/Paris',
+    'BEGIN:DAYLIGHT','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','TZNAME:CEST','DTSTART:19700329T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT',
+    'BEGIN:STANDARD','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','TZNAME:CET','DTSTART:19701025T030000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD','END:VTIMEZONE']};
+  if(/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)+$/.test(tz) && a===b) return {tzid:tz, block:['BEGIN:VTIMEZONE','TZID:'+tz,
+    'BEGIN:STANDARD','TZOFFSETFROM:'+f(a),'TZOFFSETTO:'+f(a),'DTSTART:19700101T000000','END:STANDARD','END:VTIMEZONE']};
+  return null;
+}
+// Last day of the daily reminders: due date + 2 weeks, or null (then 90 occurrences).
+function remUntil(now){
+  if(!S().terme) return null;
+  const u=parseYmd(S().terme); u.setDate(u.getDate()+14);
+  return ymd(u)>=ymd(now||new Date()) ? ymd(u) : null;
+}
+function remindersIcs(now){
+  now=now||new Date();
+  const s=S(), z=icsZone(), stamp=ICS.utc(now), until=remUntil(now), z2=n=>String(n).padStart(2,'0');
+  let rule='RRULE:FREQ=DAILY;COUNT=90';
+  if(until){ const u=parseYmd(until); u.setHours(23,59,59,0);
+    // UNTIL has the same form as DTSTART: UTC when DTSTART has a TZID, local when it is floating.
+    rule='RRULE:FREQ=DAILY;UNTIL='+(z ? ICS.utc(u) : ICS.day(until)+'T235959'); }
+  const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Douce Glycemie//Rappels//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  if(z) out.push(...z.block);
+  REM.forEach(([id,key])=>{
+    if(!s.remOn.includes(id)) return;
+    const [h,m]=s[key].split(':').map(Number);
+    // Meals: the reminder rings 1 h / 2 h after the usual START of the meal.
+    const min=(h*60+m+(id==='jeun'?0:delayMin()))%1440;
+    const title=id==='jeun' ? 'Glycémie '+jeunLc() : 'Glycémie '+dl()+' après le début du '+MEALS[id];
+    out.push('BEGIN:VEVENT',
+      'UID:rappel-'+id+'@douce-glycemie', // stable: importing the file again updates the events instead of duplicating them
+      'DTSTAMP:'+stamp, 'SEQUENCE:'+Math.floor(now.getTime()/1000),
+      'DTSTART'+(z?';TZID='+z.tzid:'')+':'+ICS.day(ymd(now))+'T'+z2(Math.floor(min/60))+z2(min%60)+'00',
+      'DURATION:PT10M', rule,
+      'SUMMARY:'+ICS.esc(title),
+      'DESCRIPTION:'+ICS.esc('Douce Glycémie : mesurer la glycémie et la noter dans le carnet.'),
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ICS.esc(title),'TRIGGER:PT0M','END:VALARM',
+      'END:VEVENT');
+  });
+  out.push('END:VCALENDAR');
+  return ICS.join(out);
+}
+function renderReminders(){
+  const s=S(), box=$('remForm'); if(!box) return;
+  const name=id=>id==='jeun' ? mom('jeun').label : MEALS[id][0].toUpperCase()+MEALS[id].slice(1);
+  const until=remUntil();
+  box.innerHTML=`<div class="bg-title">Rappels dans l'agenda</div>
+    <p class="hint" style="margin-top:4px">Un rappel chaque jour dans l'agenda de votre téléphone : il sonne même quand l'app est fermée. Touchez un nom pour activer ou retirer le rappel.</p>
+    ${REM.map(([id,k])=>{ const on=s.remOn.includes(id); return `<div class="rem"><button class="chip ${on?'on':''}" data-rem="${id}" aria-pressed="${on}">${on?'✓ ':''}${name(id)}</button><input class="inp" type="time" data-rt="${k}" value="${esc(s[k])}" aria-label="Heure, ${name(id)}" ${on?'':'disabled'}></div>`; }).join('')}
+    <p class="hint">Pour les repas, indiquez l'heure habituelle du <b>début</b> du repas : le rappel sonne ${dl()} après. ${until ? 'Rappels quotidiens jusqu\'au '+longDate(until)+' (2 semaines après votre terme).' : 'Rappels quotidiens pendant 90 jours.'}</p>
+    <button class="btn primary" id="remGo" style="width:100%;margin-top:10px">Ajouter à mon agenda</button>
+    <p class="hint">Un fichier s'ouvre : choisissez Calendrier pour ajouter les rappels. Pour les modifier ou les supprimer ensuite, passez par l'app Calendrier.</p>`;
+  const keep=()=>box.querySelectorAll('[data-rt]').forEach(i=>{ if(TIME_RE.test(i.value)) s[i.dataset.rt]=i.value; });
+  box.querySelectorAll('[data-rt]').forEach(i=>i.onchange=()=>{ keep(); save(); });
+  box.querySelectorAll('[data-rem]').forEach(b=>b.onclick=()=>{ keep(); const id=b.dataset.rem;
+    s.remOn=REM.map(r=>r[0]).filter(x=>x===id ? !s.remOn.includes(id) : s.remOn.includes(x)); save(); renderReminders(); });
+  $('remGo').onclick=()=>{ keep(); save();
+    if(!s.remOn.length) return toast('Activez au moins un rappel');
+    shareFile('rappels-glycemie.ics', remindersIcs(), 'text/calendar'); };
 }
 $('backupBtn').onclick=()=>doBackup();
 async function doBackup(){
   const name='douce-glycemie-sauvegarde-'+ymd(new Date())+'.json';
   const out={...db, lastBackup:new Date().toISOString()};
   // Photos are optional: they make the file much heavier.
-  if(PH.ok && db.entries.some(e=>e.photo) && confirm('Inclure les photos des repas ? (fichier plus lourd)')){
+  if(PH.ok && db.entries.some(e=>e.photo) && confirm('Inclure les photos ? (fichier plus lourd)')){
     out.photos={};
     for(const e of db.entries){ if(!e.photo) continue; try{ const d=await phTx('readonly',s=>s.get(e.id)); if(typeof d==='string') out.photos[e.id]=d; }catch(_){} }
   }
   // On iPhone the share sheet lets the user save to Files/iCloud or send by mail.
-  if(!(await shareFile(name, JSON.stringify(out,null,1), 'application/json'))) return; // cancelled: not counted as a backup
+  if(!(await shareFile(name, JSON.stringify(out,null,1), 'application/json'))) return false; // cancelled: not counted as a backup
   db.lastBackup=new Date().toISOString(); db.backupSnooze=null; save();
-  toast('Sauvegarde faite ✓'); render();
+  toast('Sauvegarde faite ✓'); render(); return true;
+}
+/* After the due date: a gentle reminder of the postnatal check and an "archive" (= full backup) offer.
+   No alert logic: nothing is deleted or blocked, and the card can be dismissed. */
+function renderPostpartum(){
+  const slot=$('postSlot'); if(!slot) return;
+  const t=S().terme, today=ymd(new Date());
+  if(!t || today<=t || db.ppHide===t || ui.day!==today){ slot.innerHTML=''; return; }
+  slot.innerHTML=`<div class="pp"><b>Après la naissance 🤍</b>
+    <p>Après la naissance, un contrôle de la glycémie est habituellement prévu lors de la consultation postnatale (recommandations françaises CNGOF 2010) : parlez-en à votre médecin ou sage-femme.</p>
+    <div class="acts"><button id="ppArch">Archiver ma grossesse</button><button class="lite" id="ppKeep">Continuer mon carnet</button></div></div>`;
+  $('ppArch').onclick=async()=>{
+    if(!confirm('Archiver ma grossesse : enregistrer une sauvegarde complète de votre carnet (mesures, repas, réglages) ?\n\nRien n\'est effacé : vous pourrez continuer à utiliser l\'app.')) return;
+    if(await doBackup()){ db.ppHide=t; save(); renderPostpartum(); }
+  };
+  $('ppKeep').onclick=()=>{ db.ppHide=t; save(); renderPostpartum(); };
 }
 function renderBackupReminder(){
   const slot=$('backupSlot'); if(!slot) return;
@@ -1002,7 +1294,7 @@ function renderBackupReminder(){
   const snoozed=db.backupSnooze && new Date(db.backupSnooze).getTime()>now;
   if(!db.entries.length || snoozed || now-ref < 7*DAY){ slot.innerHTML=''; return; }
   const days=Math.floor((now-ref)/DAY);
-  slot.innerHTML=`<div class="timer" style="margin-bottom:12px"><div class="ring" style="flex-basis:44px;height:44px;font-size:24px">💾</div>
+  slot.innerHTML=`<div class="timer" style="margin-bottom:12px"><div class="ring" style="flex-basis:44px;height:44px;font-size:calc(24px*var(--fs))">💾</div>
     <div class="tx"><b>Pensez à sauvegarder</b><span>${db.lastBackup?'Dernière sauvegarde il y a '+days+' jours':'Aucune sauvegarde pour l’instant'}. Vos mesures ne sont que sur ce téléphone.</span>
     <div class="acts"><button id="bNow">Sauvegarder</button><button class="lite" id="bLater">Plus tard</button></div></div></div>`;
   $('bNow').onclick=()=>doBackup();
@@ -1016,11 +1308,12 @@ $('restoreInp').onchange=async e=>{
     if(!confirm('Remplacer les données actuelles par cette sauvegarde ('+nd.entries.length+' éléments) ?')) return;
     const before=db; db=nd;
     if(!save()){ db=before; return; }
+    applyPrefs();
     await restorePhotos(d.photos); // ignores photos of unknown ids and anything that is not a JPEG data URL
     toast('Sauvegarde restaurée'); go('home'); armNotification();
   }catch(_){ toast('Fichier de sauvegarde invalide'); }
 };
-$('resetBtn').onclick=()=>{ if(!confirm('Avez-vous fait une sauvegarde ? Sinon, annulez et touchez « Sauvegarder » d\'abord.')) return; if(confirm('Effacer toutes les mesures et réglages ? Cette action est définitive.')){ db={settings:{...DEFAULTS},entries:[],onboarded:false}; save(); phClear(); ui.ob=0; go('onboard'); } };
+$('resetBtn').onclick=()=>{ if(!confirm('Avez-vous fait une sauvegarde ? Sinon, annulez et touchez « Sauvegarder » d\'abord.')) return; if(confirm('Effacer toutes les mesures et réglages ? Cette action est définitive.')){ db={settings:cleanSettings({}),entries:[],onboarded:false}; save(); applyPrefs(); phClear(); ui.ob=0; go('onboard'); } };
 
 /* ---------- add sheet ---------- */
 // With `edit` (an existing entry) the sheet is pre-filled and saves in place; the type is then locked.
@@ -1032,7 +1325,7 @@ function openAdd(type, presetMoment, edit){
   // Only pre-select "À jeun" early in the morning if not measured yet; otherwise she must pick (wrong moment = wrong target).
   const guess = !edit && isToday && h>=4 && h<10 && !ofDay(ui.day,'gly').some(e=>e.moment==='jeun') ? 'jeun' : null;
   // photo: newly picked data URL; saved: the photo already stored for this entry; photoGone: she removed it.
-  let state={type, moment:edit ? edit.moment : presetMoment||guess, kind:edit ? edit.kind||null : null, photo:null, saved:null, photoGone:false, busy:false};
+  let state={type, moment:edit ? edit.moment : presetMoment||guess, kind:edit ? edit.kind||null : null, tags:edit && Array.isArray(edit.tags) ? [...edit.tags] : [], photo:null, saved:null, photoGone:false, busy:false};
   const AMT={insu:['Unités d\'insuline','6'], acti:['Durée (minutes)','20'], poids:['Poids (kg)','68,5']};
   const NOTE={gly:'ex : repas au restaurant', repas:'ex : pâtes, salade, yaourt', insu:'ex : avant le dîner', acti:'ex : marche', poids:'ex : le matin', tension:'ex : au repos'};
   const dec=v=>v!=null ? esc(String(v).replace('.',',')) : '';
@@ -1055,7 +1348,8 @@ function openAdd(type, presetMoment, edit){
       ${edit?`<div class="sub">${TYPES.find(x=>x.id===t).label}</div>`:`<div class="chips" id="aType" style="margin-top:10px">${TYPES.map(x=>`<button class="chip ${x.id===t?'on':''}" data-v="${x.id}">${x.label}</button>`).join('')}</div>`}
       ${t==='gly'?`
         <div class="valwrap"><input class="valinp" id="aVal" inputmode="decimal" placeholder="${S().unit==='gl'?'0,92':'92'}" autocomplete="off" value="${edit?fmt(edit.value):''}"><div class="sub">${unitLbl()}</div><div class="preview" id="aPrev"></div></div>
-        <label class="f">Moment</label><div class="chips" id="aMom">${MOMENTS.map(m=>`<button class="chip ${m.id===state.moment?'on':''}" data-v="${m.id}">${m.label}</button>`).join('')}</div>`
+        <label class="f">Moment</label><div class="chips" id="aMom">${moments().map(m=>`<button class="chip ${m.id===state.moment?'on':''}" data-v="${m.id}">${m.label}</button>`).join('')}</div>
+        <label class="f">Contexte (facultatif)</label><div class="chips" id="aTags">${TAGS.map(g=>`<button class="chip ${state.tags.includes(g.id)?'on':''}" data-v="${g.id}" aria-pressed="${state.tags.includes(g.id)}">${g.ic} ${g.label}</button>`).join('')}</div>`
       : t==='repas' ? `<label class="f">Qu'avez-vous mangé ?</label>`
       : t==='tension' ? `<label class="f">Tension artérielle (mmHg)</label>
         <div class="grid2"><div><div class="hint">Systolique (le grand chiffre)</div><input class="inp" id="aSys" inputmode="numeric" placeholder="120" autocomplete="off" value="${edit?esc(edit.sys):''}"></div>
@@ -1065,15 +1359,17 @@ function openAdd(type, presetMoment, edit){
         ${t==='insu'?`<label class="f">Type d'insuline</label><div class="chips" id="aKind">${KINDS.map(k=>`<button class="chip ${k.id===state.kind?'on':''}" data-v="${k.id}">${k.label}</button>`).join('')}</div>`:''}`}
       <div class="grid2" style="margin-top:6px"><div><label class="f">Jour</label><input class="inp" type="date" id="aDate" value="${dateVal}" max="${ymd(now)}"></div><div><label class="f">${t==='repas'?'Heure du début du repas':'Heure'}</label><input class="inp" type="time" id="aTime" value="${timeVal}"></div></div>
       <label class="f">${t==='repas'?'Description':'Note (facultatif)'}</label><input class="inp" id="aNote" placeholder="${NOTE[t]}" value="${edit?esc(edit.note):''}">
-      ${PHOTO_TYPES.includes(t) && PH.ok ? '<div class="photo-box" id="aPhoto"></div>' : ''}
+      ${PHOTO_TYPES.includes(t) && PH.ok ? (t==='gly' ? '<label class="f">Photo de l\'écran du lecteur (facultatif)</label>' : '')+'<div class="photo-box" id="aPhoto"'+(t==='gly' ? ' style="margin-top:0"' : '')+'></div>' : ''}
       <div class="actions"><button class="btn ghost" id="aCancel">Annuler</button><button class="btn primary" id="aOk">Enregistrer</button></div>
-      ${edit?'<button class="btn ghost" id="aDel" style="width:100%;color:var(--high)">Supprimer</button>':''}`;
+      ${edit?'<button class="btn ghost" id="aDel" style="width:100%;color:var(--danger)">Supprimer</button>':''}`;
     drawPhoto();
     if(edit) $('aDel').onclick=()=>{ if(delEntry(edit.id)) closeSheet(); };
     else $('aType').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{state.type=c.dataset.v; draw();});
     if(t==='gly'){
       $('aMom').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ state.moment=c.dataset.v; $('aMom').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); prev(); });
-      const prev=()=>{ const v=toMg($('aVal').value); const p=$('aPrev'); if(isNaN(v)||v<=0){p.textContent='';return;} const s=status({value:v,moment:state.moment}); p.textContent=s.t; p.style.color=s.c; };
+      const prev=()=>{ const v=toMg($('aVal').value); const p=$('aPrev'); if(isNaN(v)||v<=0){p.textContent='';return;} const s=status({value:v,moment:state.moment}); p.textContent=s.t; p.style.color=s.tc; };
+      $('aTags').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ const v=c.dataset.v, on=!state.tags.includes(v);
+        state.tags=on ? [...state.tags,v] : state.tags.filter(x=>x!==v); c.classList.toggle('on',on); c.setAttribute('aria-pressed',on); });
       $('aVal').oninput=prev;
       if(edit) prev(); else setTimeout(()=>{ const i=$('aVal'); if(i) i.focus(); },250);
     }
@@ -1090,7 +1386,8 @@ function openAdd(type, presetMoment, edit){
       if(t==='gly'){ const v=toMg($('aVal').value);
         if(isNaN(v)||v<20||v>600){ toast(S().unit==='gl'?'Valeur entre 0,20 et 6,00 g/L':'Valeur entre 20 et 600 mg/dL'); return; }
         if(!state.moment) return toast('Choisissez le moment de la mesure');
-        e.value=v; e.moment=state.moment; }
+        e.value=v; e.moment=state.moment;
+        if(state.tags.length) e.tags=TAGS.map(g=>g.id).filter(id=>state.tags.includes(id)); else delete e.tags; }
       else if(t==='repas'){ if(!e.note){ toast('Décrivez le repas'); return; } }
       else if(t==='tension'){
         const sy=pf($('aSys').value), di=pf($('aDia').value), [s0,s1]=BOUNDS.sys, [d0,d1]=BOUNDS.dia;
@@ -1113,7 +1410,9 @@ function openAdd(type, presetMoment, edit){
         else if(state.photoGone && edit && edit.photo) await phDel(e.id);
         return true;
       };
-      const done=()=>{ if(t==='gly'){ const s=status(e); toast(s.k==='ok'?'Enregistré · dans l\'objectif ✓':s.k==='low'?'Enregistré · glycémie basse':'Enregistré · '+s.t.toLowerCase()); } else toast('Enregistré'); };
+      // Soft colours: no "high" verdict in the toast (the value keeps its colour and marker in the lists). Low is always said.
+      const done=()=>{ if(t!=='gly') return toast('Enregistré'); const s=status(e);
+        toast(s.k==='ok' ? 'Enregistré · dans l\'objectif ✓' : s.k==='low' ? 'Enregistré · glycémie basse' : S().soft && s.k!=='na' ? 'Enregistré ✓' : 'Enregistré · '+s.t.toLowerCase()); };
       if(edit){
         // Save in place (same id). Editing never starts or clears the meal timer: only creation does.
         const i=db.entries.findIndex(x=>x.id===edit.id);
@@ -1195,9 +1494,21 @@ function delayMin(){ return S().delay==='1h' ? 60 : 120; }
 function startTimer(meal, at){
   const start = at || new Date();
   db.timer={meal, start:start.toISOString(), due:new Date(start.getTime()+delayMin()*60000).toISOString(), notified:false};
+  db.lastMeal=db.timer.start;
   save(); armNotification();
   toast('Mesure à faire à '+hm(db.timer.due));
   if('Notification' in window && Notification.permission==='default') Notification.requestPermission().then(armNotification);
+}
+// Start of the last known meal (timer start or latest "repas" entry), if less than 6 h ago.
+function lastMealHtml(){
+  const now=Date.now(); let best=0;
+  const see=t=>{ if(t<=now+60000 && t>best) best=t; };
+  if(db.lastMeal) see(new Date(db.lastMeal).getTime());
+  db.entries.forEach(e=>{ if(e.type==='repas') see(new Date(e.ts).getTime()); });
+  if(!best || now-best>=6*3600000) return '';
+  const min=Math.max(0,Math.floor((now-best)/60000));
+  const ago=min<1 ? 'à l\'instant' : min<60 ? 'il y a '+min+' min' : 'il y a '+Math.floor(min/60)+' h '+String(min%60).padStart(2,'0');
+  return `<div class="lastmeal">Dernier repas ${ago}</div>`;
 }
 function renderTimer(){
   const slot=$('timerSlot'); if(!slot) return;
@@ -1206,8 +1517,11 @@ function renderTimer(){
   const t=db.timer;
   if(!t){
     const m=buttonMeal(new Date().getHours());
-    slot.innerHTML=`<button class="start-meal" id="tStart"><span class="e">🍽️</span><span><b>Je commence mon ${MEALS[m]}</b><span>Mesure à faire ${dl()} après le début du repas</span></span></button>`;
+    slot.innerHTML=`<button class="start-meal" id="tStart"><span class="e">🍽️</span><span><b>Je commence mon ${MEALS[m]}</b><span>Mesure à faire ${dl()} après le début du repas</span></span></button>
+      <div class="late" role="group" aria-label="Repas déjà commencé"><span>Déjà commencé il y a</span>${[5,10,15,20].map(n=>`<button data-late="${n}" aria-label="Repas commencé il y a ${n} minutes">${n} min</button>`).join('')}</div>`+lastMealHtml();
     $('tStart').onclick=()=>{ startTimer(m); renderTimer(); }; // show the countdown right away
+    // Forgot to tap at the first bite: the countdown starts from the real beginning of the meal.
+    slot.querySelectorAll('[data-late]').forEach(b=>b.onclick=()=>{ startTimer(m, new Date(Date.now()-b.dataset.late*60000)); renderTimer(); });
     return;
   }
   const now=Date.now(), st=new Date(t.start).getTime(), du=new Date(t.due).getTime();
@@ -1217,20 +1531,19 @@ function renderTimer(){
   const lbl = due ? '✓' : mins>=60 ? Math.floor(mins/60)+'h'+String(mins%60).padStart(2,'0') : mins+' min';
   const C=2*Math.PI*25;
   slot.innerHTML=`<div class="timer ${due?'due':''}">
-    <div class="ring"><svg width="58" height="58"><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#ffffff55':'#eeeefa'}" stroke-width="5"/><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#fff':'var(--violet)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${lbl}</b></div>
+    <div class="ring"><svg width="58" height="58"><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#ffffff55':'var(--surface2)'}" stroke-width="5"/><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#fff':'var(--violet)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${lbl}</b></div>
     <div class="tx"><b>${due ? (late?'Mesure en retard':'C’est l’heure de mesurer') : 'Mesure à '+hm(t.due)}</b>
       <span>${dl()} après le début du ${MEALS[t.meal]} (commencé à ${hm(t.start)})${late?' · notez quand même la valeur':due?'':'. L\'app ne peut pas sonner si elle est fermée : ajoutez le rappel à l\'agenda.'}</span>
       <div class="acts">${due?'<button id="tMeasure">Saisir ma glycémie</button>':'<button id="tCal">Rappel dans l’agenda</button>'}<button class="lite" id="tCancel">Annuler</button></div>
-    </div></div>`;
+    </div></div>`+(due?lastMealHtml():'');
   if($('tMeasure')) $('tMeasure').onclick=()=>openAdd('gly', t.meal);
   if($('tCal')) $('tCal').onclick=()=>calendarReminder(t);
-  $('tCancel').onclick=()=>{ db.timer=null; save(); renderTimer(); };
+  $('tCancel').onclick=()=>{ if(db.lastMeal===t.start) db.lastMeal=null; db.timer=null; save(); renderTimer(); }; // tapped by mistake: forget that meal start
 }
-function calendarReminder(t){
-  const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  const due=new Date(t.due), end=new Date(due.getTime()+10*60000);
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Douce Glycemie//FR','BEGIN:VEVENT','UID:'+Date.now()+'@douce-glycemie','DTSTAMP:'+z(new Date()),'DTSTART:'+z(due),'DTEND:'+z(end),
-    'SUMMARY:Glycémie '+dl()+' après le début du '+MEALS[t.meal],'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Mesurer la glycémie','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+function calendarReminder(t){ // one-off reminder: an absolute instant, so UTC is right here
+  const due=new Date(t.due), title='Glycémie '+dl()+' après le début du '+MEALS[t.meal];
+  const ics=ICS.join(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Douce Glycemie//Rappel//FR','BEGIN:VEVENT','UID:'+Date.now()+'@douce-glycemie','DTSTAMP:'+ICS.utc(new Date()),'DTSTART:'+ICS.utc(due),'DURATION:PT10M',
+    'SUMMARY:'+ICS.esc(title),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ICS.esc('Mesurer la glycémie'),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR']);
   shareFile('rappel-glycemie.ics', ics, 'text/calendar');
 }
 let notifTimer=null;
