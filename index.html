@@ -282,10 +282,7 @@ label.f{display:block;margin:14px 0 6px;font-size:calc(14px*var(--fs));color:var
 .ck{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0;border-radius:14px;min-width:0}
 .ck .o{height:28px;min-width:28px;border-radius:99px;display:grid;place-items:center;font-size:calc(13px*var(--fs));font-weight:700;padding:0 8px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ck .o.todo{width:28px;padding:0;border:1.5px dashed var(--dash)}
-.ckc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.ckc > .l{font-weight:600}
-.ckc .ck{gap:2px;width:100%}
-.ck .l,.ckc > .l{font-size:calc(11px*var(--fs));color:var(--muted);line-height:1.15;text-align:center}
+.ck .l{font-size:calc(11px*var(--fs));color:var(--muted);line-height:1.15;text-align:center}
 /* nav */
 nav.tab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100% - 36px);max-width:444px;background:var(--card-solid);border-radius:99px;display:flex;justify-content:space-around;align-items:center;padding:8px;box-shadow:0 10px 30px #5b5bb026;z-index:30}
 nav.tab button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
@@ -539,8 +536,8 @@ const BOUNDS = {poids:[35,200], sys:[70,220], dia:[40,140]}; // plausibility of 
 const DEFAULTS = {name:'', terme:'', unit:'gl', delay:'2h', tJeun:95, tPost1:140, tPost2:120, tLow:60,
   soft:true, first:'jeun', big:false, theme:'auto', // display preferences
   remJeun:'07:30', remPdj:'08:00', remDej:'12:30', remDin:'19:30', remOn:['jeun']}; // calendar reminders
-// Post-meal measurement, counted from the START of the meal. settings.delay is '1h', '2h' or 'both';
-// each post-meal reading stores its own delay in `after`, so it is always judged against its own target.
+// Post-meal measurement, counted from the START of the meal. settings.delay is the usual one, '1h' or '2h';
+// a reading may be taken at the other delay (no time to wait for 2 h): each post-meal reading stores its own delay in `after`, so it is always judged against its own target.
 const DELAYS = {'1h':{label:'1 h', min:60}, '2h':{label:'2 h', min:120}};
 const isDelay = a => a==='1h' || a==='2h';
 const KEY = 'douceglycemie.v1';
@@ -575,7 +572,7 @@ function cleanSettings(st){
   const s={...DEFAULTS,...(st||{})};
   if(!/^\d{4}-\d{2}-\d{2}$/.test(s.terme||'')) s.terme='';
   if(!['gl','mg'].includes(s.unit)) s.unit='gl';
-  if(!['1h','2h','both'].includes(s.delay)) s.delay='2h';
+  if(!isDelay(s.delay)) s.delay='2h';
   ['tJeun','tPost1','tPost2','tLow'].forEach(k=>{ s[k]=+s[k]; if(!Number.isFinite(s[k])) s[k]=DEFAULTS[k]; });
   s.name=String(s.name||'');
   s.soft=s.soft!==false; s.big=s.big===true;
@@ -587,8 +584,7 @@ function cleanSettings(st){
 }
 function cleanTimer(t, legacy){
   if(!t || !isPost(t.meal) || isNaN(new Date(t.start)) || !t.due || isNaN(new Date(t.due))) return null;
-  const after=isDelay(t.after)?t.after:legacy;
-  return {meal:t.meal, start:t.start, due:t.due, after, next:after==='1h'&&t.next==='2h'?'2h':null, notified:t.notified===true};
+  return {meal:t.meal, start:t.start, due:t.due, after:isDelay(t.after)?t.after:legacy, notified:t.notified===true};
 }
 function fromData(d){ const settings=cleanSettings(d.settings), legacy=settings.delay==='1h'?'1h':'2h';
   return {settings, entries:cleanEntries(d.entries,legacy), onboarded:true, timer:cleanTimer(d.timer,legacy), lastBackup:d.lastBackup||null, backupSnooze:d.backupSnooze||null,
@@ -629,13 +625,12 @@ function tagText(e){ return (e.tags||[]).map(id=>(TAGS.find(t=>t.id===id)||{}).l
 function tagLine(e){ return e.tags && e.tags.length ? '<div class="tags">'+e.tags.map(id=>{ const t=TAGS.find(x=>x.id===id); return t ? `<span>${t.ic} ${t.label}</span>` : ''; }).join('')+'</div>' : ''; }
 function postTarget(a){ return a==='1h' ? S().tPost1 : S().tPost2; }
 function target(m,after){ return mom(m).kind==='pre' ? S().tJeun : postTarget(after); }
-function delays(){ return S().delay==='both' ? ['1h','2h'] : [S().delay]; }
-function dl(){ return delays().map(a=>DELAYS[a].label).join(' puis '); }
+function dl(){ return DELAYS[S().delay].label; }
 // Delay of a reading, shown only when it is not obvious from the setting.
 function delayTag(e){ return e.after && e.after!==S().delay ? DELAYS[e.after].label : ''; }
 function momLabel(e){ const d=delayTag(e); return mom(e.moment).label+(d?' · '+d:''); }
-// Delays to explain next to some readings: those measured now, plus those found in the list.
-function usedDelays(es){ return Object.keys(DELAYS).filter(a=>delays().includes(a) || es.some(e=>e.after===a)); }
+// Delays to explain next to some readings: the usual one, plus those found in the list.
+function usedDelays(es){ return Object.keys(DELAYS).filter(a=>a===S().delay || es.some(e=>e.after===a)); }
 // Readings grouped by moment, and by delay for post-meal ones (1 h and 2 h are never mixed in an average or a percentage).
 function momentGroups(es){
   return moments().flatMap(m=>(m.kind==='post' ? Object.keys(DELAYS) : [undefined]).map(a=>{
@@ -820,27 +815,21 @@ function renderHome(){
 function rank(s){ return {na:0,ok:0,warn:1,high:2,low:3}[s.k]; }
 function editEntry(id){ const e=db.entries.find(x=>x.id===id); if(e) openAdd(e.type, null, e); }
 
-/* ---------- today's checklist (fasting + each meal, once or twice depending on the chosen delay) ---------- */
+/* ---------- today's checklist (fasting + one reading per meal, at 1 h or at 2 h) ---------- */
 function renderChecklist(){
   const slot=$('checkSlot'); if(!slot) return;
   const today=ymd(new Date());
   if(ui.day!==today){ slot.innerHTML=''; return; }
-  const es=ofDay(today,'gly'), both=delays().length>1; let done=0, total=0;
-  const item=(id,after,lbl)=>{
-    const name=mom(id).label+(after&&both?', '+DELAYS[after].label:'');
-    const e=es.filter(x=>x.moment===id && (!after || x.after===after)).pop(); // latest reading for that slot
-    total++;
-    if(!e) return `<button class="ck" data-ck="${id}" data-after="${after||''}" aria-label="${name} : à faire"><span class="o todo"></span><span class="l">${lbl}</span></button>`;
-    done++; const s=status(e);
-    return `<button class="ck" data-ck-edit="${e.id}" aria-label="${name} : ${fmt(e.value)} ${unitLbl()}, ${esc(s.t)}"><span class="o" style="background:${s.bg};color:${s.tc}">✓ ${fmt(e.value)}</span><span class="l">${lbl}</span></button>`;
-  };
+  const es=ofDay(today,'gly'); let done=0;
   const items=CARNET_COLS.map(id=>{
-    const slots=isPost(id) ? delays() : [undefined];
-    if(!both) return item(id, slots[0], mom(id).label.replace('Après ','Après<br>'));
-    return `<div class="ckc"><span class="l">${mom(id).short}</span>${slots.map(a=>item(id,a,a?DELAYS[a].label:'')).join('')}</div>`;
+    const m=mom(id), e=es.filter(x=>x.moment===id).pop(); // latest reading for that moment, whatever its delay
+    const lbl=m.label.replace('Après ','Après<br>');
+    if(!e) return `<button class="ck" data-ck="${id}" aria-label="${m.label} : à faire"><span class="o todo"></span><span class="l">${lbl}</span></button>`;
+    done++; const s=status(e), d=delayTag(e);
+    return `<button class="ck" data-ck-edit="${e.id}" aria-label="${momLabel(e)} : ${fmt(e.value)} ${unitLbl()}, ${esc(s.t)}"><span class="o" style="background:${s.bg};color:${s.tc}">✓ ${fmt(e.value)}</span><span class="l">${lbl}${d?' · '+d:''}</span></button>`;
   }).join('');
-  slot.innerHTML=`<div class="today"><div class="th"><b>Aujourd'hui</b><span>${done}/${total}</span></div><div class="items">${items}</div></div>`;
-  slot.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>openAdd('gly', b.dataset.ck, null, b.dataset.after));
+  slot.innerHTML=`<div class="today"><div class="th"><b>Aujourd'hui</b><span>${done}/4</span></div><div class="items">${items}</div></div>`;
+  slot.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>openAdd('gly', b.dataset.ck));
   slot.querySelectorAll('[data-ck-edit]').forEach(b=>b.onclick=()=>editEntry(b.dataset.ckEdit));
 }
 
@@ -1166,8 +1155,8 @@ function renderProfil(){
     <label class="f">Date prévue d'accouchement (terme)</label><input class="inp" id="pTerme" type="date" value="${esc(s.terme)}">
     <label class="f">Unité</label>
     <div class="chips" id="pUnit"><button class="chip" data-v="gl">g/L</button><button class="chip" data-v="mg">mg/dL</button></div>
-    <label class="f">Mesure après le début des repas</label>
-    <div class="chips" id="pDelay"><button class="chip" data-v="1h">1 h après</button><button class="chip" data-v="2h">2 h après</button><button class="chip" data-v="both">1 h et 2 h après</button></div>
+    <label class="f">Mesure habituelle après le début des repas</label>
+    <div class="chips" id="pDelay"><button class="chip" data-v="1h">1 h après</button><button class="chip" data-v="2h">2 h après</button></div>
     <label class="f" id="pObjLbl"></label>
     <div class="grid2">
       <div><div class="hint" id="pJeunLbl">${mom('jeun').label} / avant repas &lt;</div><input class="inp" id="pJeun" inputmode="decimal"></div>
@@ -1177,17 +1166,16 @@ function renderProfil(){
     <p class="hint">Valeurs par défaut : recommandations françaises pour le diabète gestationnel (à jeun &lt; 0,95 g/L, 1 h après repas &lt; 1,40 g/L, 2 h après repas &lt; 1,20 g/L ; le délai se compte à partir du début du repas). Votre médecin peut fixer d'autres objectifs.</p>
     <button class="btn primary" id="pSave" style="width:100%;margin-top:10px">Enregistrer</button>`;
   const POST_KEY={'1h':'tPost1','2h':'tPost2'}, postInp=a=>$('profilForm').querySelector(`[data-post="${a}"] input`);
-  const shown=a=>dr.delay==='both'||dr.delay===a;
   const readFields=()=>{ // parse what is typed, in the unit currently shown
     const j=toMgU($('pJeun').value,dr.unit), l=toMgU($('pLow').value,dr.unit);
     if(!isNaN(j)) dr.tJeun=j; if(!isNaN(l)) dr.tLow=l;
-    Object.keys(DELAYS).filter(shown).forEach(a=>{ const p=toMgU(postInp(a).value,dr.unit); if(!isNaN(p)) dr[POST_KEY[a]]=p; });
+    Object.keys(DELAYS).forEach(a=>{ const p=toMgU(postInp(a).value,dr.unit); if(!isNaN(p)) dr[POST_KEY[a]]=p; });
   };
   const fill=()=>{
     $('pUnit').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.v===dr.unit));
     $('pDelay').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.v===dr.delay));
     $('pObjLbl').textContent='Objectifs ('+(dr.unit==='gl'?'g/L':'mg/dL')+')';
-    Object.keys(DELAYS).forEach(a=>{ postInp(a).parentElement.hidden=!shown(a); postInp(a).value=fmtU(dr[POST_KEY[a]],dr.unit); });
+    Object.keys(DELAYS).forEach(a=>{ postInp(a).value=fmtU(dr[POST_KEY[a]],dr.unit); });
     $('pJeun').value=fmtU(dr.tJeun,dr.unit); $('pLow').value=fmtU(dr.tLow,dr.unit);
   };
   fill();
@@ -1197,7 +1185,7 @@ function renderProfil(){
     const j=toMgU($('pJeun').value,dr.unit), l=toMgU($('pLow').value,dr.unit);
     const u=v=>fmtU(v,dr.unit);
     if(isNaN(j)||j<70||j>130) return toast('Objectif '+jeunLc()+' : entre '+u(70)+' et '+u(130));
-    const posts=Object.keys(DELAYS).filter(shown).map(a=>[a,toMgU(postInp(a).value,dr.unit)]);
+    const posts=Object.keys(DELAYS).map(a=>[a,toMgU(postInp(a).value,dr.unit)]);
     const bad=posts.find(([,p])=>isNaN(p)||p<100||p>200); if(bad) return toast('Objectif '+DELAYS[bad[0]].label+' après repas : entre '+u(100)+' et '+u(200));
     if(isNaN(l)||l<40||l>80) return toast('Alerte basse : entre '+u(40)+' et '+u(80));
     if(l>=j) return toast('L\'alerte basse doit être sous l\'objectif '+jeunLc());
@@ -1268,20 +1256,17 @@ function remindersIcs(now){
     if(!s.remOn.includes(id)) return;
     const [h,m]=s[key].split(':').map(Number);
     // Meals: the reminder rings 1 h / 2 h after the usual START of the meal.
-    (isPost(id) ? delays() : [null]).forEach(a=>{
-      const min=(h*60+m+(a?DELAYS[a].min:0))%1440;
-      const title=a ? 'Glycémie '+DELAYS[a].label+' après le début du '+MEALS[id] : 'Glycémie '+jeunLc();
-      const uid=id+(a==='1h' && delays().length>1 ? '-1h' : ''); // with both delays, the 2 h event keeps the original UID
-      out.push('BEGIN:VEVENT',
-        'UID:rappel-'+uid+'@douce-glycemie', // stable: importing the file again updates the events instead of duplicating them
-        'DTSTAMP:'+stamp, 'SEQUENCE:'+Math.floor(now.getTime()/1000),
-        'DTSTART'+(z?';TZID='+z.tzid:'')+':'+ICS.day(ymd(now))+'T'+z2(Math.floor(min/60))+z2(min%60)+'00',
-        'DURATION:PT10M', rule,
-        'SUMMARY:'+ICS.esc(title),
-        'DESCRIPTION:'+ICS.esc('Douce Glycémie : mesurer la glycémie et la noter dans le carnet.'),
-        'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ICS.esc(title),'TRIGGER:PT0M','END:VALARM',
-        'END:VEVENT');
-    });
+    const min=(h*60+m+(isPost(id)?DELAYS[s.delay].min:0))%1440;
+    const title=isPost(id) ? 'Glycémie '+dl()+' après le début du '+MEALS[id] : 'Glycémie '+jeunLc();
+    out.push('BEGIN:VEVENT',
+      'UID:rappel-'+id+'@douce-glycemie', // stable: importing the file again updates the events instead of duplicating them
+      'DTSTAMP:'+stamp, 'SEQUENCE:'+Math.floor(now.getTime()/1000),
+      'DTSTART'+(z?';TZID='+z.tzid:'')+':'+ICS.day(ymd(now))+'T'+z2(Math.floor(min/60))+z2(min%60)+'00',
+      'DURATION:PT10M', rule,
+      'SUMMARY:'+ICS.esc(title),
+      'DESCRIPTION:'+ICS.esc('Douce Glycémie : mesurer la glycémie et la noter dans le carnet.'),
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ICS.esc(title),'TRIGGER:PT0M','END:VALARM',
+      'END:VEVENT');
   });
   out.push('END:VCALENDAR');
   return ICS.join(out);
@@ -1364,7 +1349,7 @@ $('resetBtn').onclick=()=>{ if(!confirm('Avez-vous fait une sauvegarde ? Sinon, 
 
 /* ---------- add sheet ---------- */
 // With `edit` (an existing entry) the sheet is pre-filled and saves in place; the type is then locked.
-function openAdd(type, presetMoment, edit, presetAfter){
+function openAdd(type, presetMoment, edit){
   type=edit ? edit.type : (type||ui.type||'gly');
   const now=new Date(); const isToday=ui.day===ymd(now);
   const dateVal=edit ? edit.ts.slice(0,10) : ui.day, timeVal=edit ? edit.ts.slice(11,16) : isToday? hm(now.toISOString()) : '12:00';
@@ -1372,10 +1357,9 @@ function openAdd(type, presetMoment, edit, presetAfter){
   // Only pre-select "À jeun" early in the morning if not measured yet; otherwise she must pick (wrong moment = wrong target).
   const guess = !edit && isToday && h>=4 && h<10 && !ofDay(ui.day,'gly').some(e=>e.moment==='jeun') ? 'jeun' : null;
   // photo: newly picked data URL; saved: the photo already stored for this entry; photoGone: she removed it.
-  let state={type, moment:edit ? edit.moment : presetMoment||guess, after:edit ? edit.after||null : presetAfter||null, kind:edit ? edit.kind||null : null, tags:edit && Array.isArray(edit.tags) ? [...edit.tags] : [], photo:null, saved:null, photoGone:false, busy:false};
-  // 1 h or 2 h: known from the running timer or from the setting; with both, she must pick (wrong delay = wrong target).
-  const guessAfter=()=>{ if(state.after || !isPost(state.moment)) return;
-    state.after=db.timer && db.timer.meal===state.moment && !edit ? db.timer.after : delays().length===1 ? delays()[0] : null; };
+  let state={type, moment:edit ? edit.moment : presetMoment||guess, after:edit ? edit.after||null : null, afterPicked:!!edit, kind:edit ? edit.kind||null : null, tags:edit && Array.isArray(edit.tags) ? [...edit.tags] : [], photo:null, saved:null, photoGone:false, busy:false};
+  // 1 h or 2 h: from the real time since the start of the meal when it is known, else the usual delay. She can always change it.
+  const guessAfter=()=>{ if(isPost(state.moment) && !(state.afterPicked && state.after)) state.after=(isToday && !edit && delayFromMeal(state.moment)) || S().delay; };
   guessAfter();
   const AMT={insu:['Unités d\'insuline','6'], acti:['Durée (minutes)','20'], poids:['Poids (kg)','68,5']};
   const NOTE={gly:'ex : repas au restaurant', repas:'ex : pâtes, salade, yaourt', insu:'ex : avant le dîner', acti:'ex : marche', poids:'ex : le matin', tension:'ex : au repos'};
@@ -1420,11 +1404,10 @@ function openAdd(type, presetMoment, edit, presetAfter){
     if(t==='gly'){
       $('aMom').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ state.moment=c.dataset.v; $('aMom').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); guessAfter(); drawAfter(); prev(); });
       const prev=()=>{ const v=toMg($('aVal').value); const p=$('aPrev'); if(isNaN(v)||v<=0){p.textContent='';return;}
-        if(isPost(state.moment) && !state.after){ p.textContent=''; return; }
         const s=status({value:v,moment:state.moment,after:state.after}); p.textContent=s.t; p.style.color=s.tc; };
       const drawAfter=()=>{ $('aAfterBox').hidden=!isPost(state.moment);
         $('aAfter').querySelectorAll('.chip').forEach(x=>{ const on=x.dataset.v===state.after; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); }); };
-      $('aAfter').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ state.after=c.dataset.v; drawAfter(); prev(); });
+      $('aAfter').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ state.after=c.dataset.v; state.afterPicked=true; drawAfter(); prev(); });
       drawAfter();
       $('aTags').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ const v=c.dataset.v, on=!state.tags.includes(v);
         state.tags=on ? [...state.tags,v] : state.tags.filter(x=>x!==v); c.classList.toggle('on',on); c.setAttribute('aria-pressed',on); });
@@ -1444,7 +1427,6 @@ function openAdd(type, presetMoment, edit, presetAfter){
       if(t==='gly'){ const v=toMg($('aVal').value);
         if(isNaN(v)||v<20||v>600){ toast(S().unit==='gl'?'Valeur entre 0,20 et 6,00 g/L':'Valeur entre 20 et 600 mg/dL'); return; }
         if(!state.moment) return toast('Choisissez le moment de la mesure');
-        if(isPost(state.moment) && !state.after) return toast('Choisissez 1 h ou 2 h après le repas');
         e.value=v; e.moment=state.moment;
         if(isPost(state.moment)) e.after=state.after; else delete e.after;
         if(state.tags.length) e.tags=TAGS.map(g=>g.id).filter(id=>state.tags.includes(id)); else delete e.tags; }
@@ -1521,7 +1503,7 @@ function renderOnboard(){
         <div class="notif"><div class="e">🍽️</div><div><b>Après repas : moins de 1,40 g/L à 1 h, moins de 1,20 g/L à 2 h</b><span>Compté à partir du début du repas</span></div></div>
       </div>
       <label class="f">Vous mesurez après le début des repas…</label>
-      <div class="chips" id="oDelay"><button class="chip ${S().delay==='2h'?'on':''}" data-v="2h">2 h après</button><button class="chip ${S().delay==='1h'?'on':''}" data-v="1h">1 h après</button><button class="chip ${S().delay==='both'?'on':''}" data-v="both">1 h et 2 h après</button></div>
+      <div class="chips" id="oDelay"><button class="chip ${S().delay==='2h'?'on':''}" data-v="2h">2 h après</button><button class="chip ${S().delay==='1h'?'on':''}" data-v="1h">1 h après</button></div>
       <div class="note">${LEGAL}<br><br>Vos données restent sur ce téléphone.</div><div class="grow"></div></div>`
   ];
   const i=ui.ob;
@@ -1540,38 +1522,31 @@ function renderOnboard(){
 /* ---------- meal timer (measure 1 h / 2 h after the START of the meal, as French guidance states) ---------- */
 const MEALS={pdj:'petit-déjeuner',dej:'déjeuner',din:'dîner'};
 function mealFromHour(h){ return h>=4 && h<11 ? 'pdj' : h>=11 && h<15 ? 'dej' : h>=18 || h<4 ? 'din' : null; } // 15-18 h = snack, no timer
+const EARLY_MIN=45; // from then on, a reading can be entered before the timer ends (1 h reading)
 function buttonMeal(h){ return mealFromHour(h) || (h<17 ? 'dej' : 'din'); }
-function timerStep(meal, start, after, next){ return {meal, start:start.toISOString(), after, next:next||null, due:new Date(start.getTime()+DELAYS[after].min*60000).toISOString(), notified:false}; }
-// With both delays the 1 h step is followed by the 2 h one, for the same meal.
-function nextStep(t){ return t.next ? timerStep(t.meal, new Date(t.start), t.next) : null; }
-// Moves on to the 2 h step once its time has come (1 h reading skipped), drops a timer left over for 4 h. True if the step changed.
-function expireTimer(){
-  const t=db.timer; if(!t) return false;
-  const n=nextStep(t), moved=!!n && Date.now() >= new Date(n.due).getTime();
-  if(moved) db.timer=n;
-  if(Date.now() > new Date(db.timer.due).getTime()+4*3600000) db.timer=null;
-  if(db.timer!==t) save();
-  return moved && !!db.timer;
-}
-// A new reading completes the step it belongs to; a 2 h reading always ends the timer, a 1 h one never cancels a 2 h step.
-function timerOnReading(e){
-  const t=db.timer; if(!t || e.moment!==t.meal || new Date(e.ts) < new Date(t.start)) return;
-  if(e.after==='2h') db.timer=null; else if(t.after==='1h') db.timer=nextStep(t);
+function expireTimer(){ if(db.timer && Date.now() > new Date(db.timer.due).getTime()+4*3600000){ db.timer=null; save(); } }
+// One reading per meal: at 1 h or at 2 h, it completes the running timer.
+function timerOnReading(e){ const t=db.timer; if(t && e.moment===t.meal && new Date(e.ts) >= new Date(t.start)) db.timer=null; }
+// Delay that matches the time since the start of that meal (running timer, else the last meal noted), or null if unknown.
+function delayFromMeal(meal){
+  const now=Date.now(), starts=db.timer && db.timer.meal===meal ? [new Date(db.timer.start).getTime()]
+    : db.entries.filter(e=>e.type==='repas' && mealFromHour(new Date(e.ts).getHours())===meal).map(e=>new Date(e.ts).getTime()).filter(t=>t<=now);
+  const min=(now-Math.max(...starts))/60000; // no start: -Infinity -> Infinity, rejected below
+  return min<EARLY_MIN || min>240 ? null : min<90 ? '1h' : '2h';
 }
 function maybeTimerFromMeal(e){
   const start=new Date(e.ts), meal=mealFromHour(start.getHours());
   if(!meal || db.timer) return;
-  const done=ofDay(e.ts.slice(0,10),'gly').filter(g=>g.moment===meal && g.ts>=e.ts);
-  const todo=delays().filter(a=>start.getTime()+DELAYS[a].min*60000 > Date.now() && !done.some(g=>g.after===a)); // past or already measured: no reminder
-  if(todo.length) startTimer(meal, start, todo);
+  if(start.getTime()+DELAYS[S().delay].min*60000 <= Date.now()) return; // meal logged afterwards: no reminder
+  if(ofDay(e.ts.slice(0,10),'gly').some(g=>g.moment===meal && g.ts>=e.ts)) return;
+  startTimer(meal, start);
 }
-function startTimer(meal, at, todo){
-  const start=at||new Date(), [a,b]=todo||delays();
-  db.timer=timerStep(meal, start, a, b);
+function startTimer(meal, at){
+  const start=at||new Date(), after=S().delay;
+  db.timer={meal, start:start.toISOString(), after, due:new Date(start.getTime()+DELAYS[after].min*60000).toISOString(), notified:false};
   db.lastMeal=db.timer.start;
   save(); armNotification();
-  const n=nextStep(db.timer);
-  toast(n ? 'Mesures à faire à '+hm(db.timer.due)+' puis '+hm(n.due) : 'Mesure à faire à '+hm(db.timer.due));
+  toast('Mesure à faire à '+hm(db.timer.due));
   if('Notification' in window && Notification.permission==='default') Notification.requestPermission().then(armNotification);
 }
 // Start of the last known meal (timer start or latest "repas" entry), if less than 6 h ago.
@@ -1588,7 +1563,7 @@ function lastMealHtml(){
 function renderTimer(){
   const slot=$('timerSlot'); if(!slot) return;
   if(ui.day!==ymd(new Date())){ slot.innerHTML=''; return; }
-  if(expireTimer()) armNotification();
+  expireTimer();
   const t=db.timer;
   if(!t){
     const m=buttonMeal(new Date().getHours());
@@ -1601,24 +1576,24 @@ function renderTimer(){
   }
   const now=Date.now(), st=new Date(t.start).getTime(), du=new Date(t.due).getTime();
   const left=du-now, due=left<=0, p=Math.min(1,(now-st)/(du-st));
-  const late = -left > 30*60000, then=nextStep(t);
+  const late = -left > 30*60000, early=!due && now-st>=EARLY_MIN*60000;
   const mins=Math.max(0,Math.ceil(left/60000));
   const lbl = due ? '✓' : mins>=60 ? Math.floor(mins/60)+'h'+String(mins%60).padStart(2,'0') : mins+' min';
   const C=2*Math.PI*25;
   slot.innerHTML=`<div class="timer ${due?'due':''}">
     <div class="ring"><svg width="58" height="58"><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#ffffff55':'var(--surface2)'}" stroke-width="5"/><circle cx="29" cy="29" r="25" fill="none" stroke="${due?'#fff':'var(--violet)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${lbl}</b></div>
     <div class="tx"><b>${due ? (late?'Mesure en retard':'C’est l’heure de mesurer') : 'Mesure à '+hm(t.due)}</b>
-      <span>${DELAYS[t.after].label} après le début du ${MEALS[t.meal]} (commencé à ${hm(t.start)})${then?', puis à '+hm(then.due)+' (2 h)':''}${late?' · notez quand même la valeur':due?'':'. L\'app ne peut pas sonner si elle est fermée : ajoutez le rappel à l\'agenda.'}</span>
-      <div class="acts">${due?'<button id="tMeasure">Saisir ma glycémie</button>':'<button id="tCal">Rappel dans l’agenda</button>'}<button class="lite" id="tCancel">Annuler</button></div>
+      <span>${DELAYS[t.after].label} après le début du ${MEALS[t.meal]} (commencé à ${hm(t.start)})${late?' · notez quand même la valeur':due?'':early?'. Pas le temps d\'attendre ? Mesurez maintenant, l\'objectif s\'adapte au délai.':'. L\'app ne peut pas sonner si elle est fermée : ajoutez le rappel à l\'agenda.'}</span>
+      <div class="acts">${due||early?`<button id="tMeasure">${due?'Saisir ma glycémie':'Mesurer maintenant'}</button>`:'<button id="tCal">Rappel dans l’agenda</button>'}<button class="lite" id="tCancel">Annuler</button></div>
     </div></div>`+(due?lastMealHtml():'');
-  if($('tMeasure')) $('tMeasure').onclick=()=>openAdd('gly', t.meal, null, t.after);
+  if($('tMeasure')) $('tMeasure').onclick=()=>openAdd('gly', t.meal);
   if($('tCal')) $('tCal').onclick=()=>calendarReminder(t);
   $('tCancel').onclick=()=>{ if(db.lastMeal===t.start) db.lastMeal=null; db.timer=null; save(); renderTimer(); }; // tapped by mistake: forget that meal start
 }
-function calendarReminder(t){ // one-off reminder(s): absolute instants, so UTC is right here
-  const events=[t,nextStep(t)].filter(Boolean).flatMap(x=>['BEGIN:VEVENT','UID:'+Date.now()+'-'+x.after+'@douce-glycemie','DTSTAMP:'+ICS.utc(new Date()),'DTSTART:'+ICS.utc(new Date(x.due)),'DURATION:PT10M',
-    'SUMMARY:'+ICS.esc('Glycémie '+DELAYS[x.after].label+' après le début du '+MEALS[x.meal]),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ICS.esc('Mesurer la glycémie'),'TRIGGER:PT0M','END:VALARM','END:VEVENT']);
-  const ics=ICS.join(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Douce Glycemie//Rappel//FR',...events,'END:VCALENDAR']);
+function calendarReminder(t){ // one-off reminder: an absolute instant, so UTC is right here
+  const title='Glycémie '+DELAYS[t.after].label+' après le début du '+MEALS[t.meal];
+  const ics=ICS.join(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Douce Glycemie//Rappel//FR','BEGIN:VEVENT','UID:'+Date.now()+'@douce-glycemie','DTSTAMP:'+ICS.utc(new Date()),'DTSTART:'+ICS.utc(new Date(t.due)),'DURATION:PT10M',
+    'SUMMARY:'+ICS.esc(title),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ICS.esc('Mesurer la glycémie'),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR']);
   shareFile('rappel-glycemie.ics', ics, 'text/calendar');
 }
 let notifTimer=null;
@@ -1638,7 +1613,7 @@ function armNotification(){
   };
   if(wait<=0) fire(); else notifTimer=setTimeout(fire, Math.min(wait, 2147483000));
 }
-setInterval(()=>{ if(expireTimer()) armNotification(); if(ui.screen==='home') renderTimer(); }, 30000);
+setInterval(()=>{ if(ui.screen==='home') renderTimer(); }, 30000);
 function checkDayChange(){
   const t=ymd(new Date()); if(t===ui.today) return;
   if(ui.day===ui.today) ui.day=t; // app left open overnight: follow the new day
